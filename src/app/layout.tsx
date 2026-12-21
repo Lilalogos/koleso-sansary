@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Philosopher } from "next/font/google";
+import { ManuscriptSheet } from "@/components/game/manuscript-sheet";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -25,7 +26,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ru"
       className={`${manrope.variable} ${philosopher.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ManuscriptSheet>{children}</ManuscriptSheet>
+      </body>
     </html>
   );
 }

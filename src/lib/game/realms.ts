@@ -15,7 +15,7 @@ export const REALMS: Record<RealmId, Realm> = {
     name: "Ад",
     pali: "niraya",
     canon: "five",
-    tone: "#8f2d32",
+    tone: "var(--cinnabar)",
     summary:
       "Несчастливый удел. Существа испытывают крайне болезненные, мучительные чувства. Практика здесь почти невозможна: страдание не оставляет промежутка.",
     simile:
@@ -104,7 +104,7 @@ export const REALMS: Record<RealmId, Realm> = {
     name: "Голодные духи",
     pali: "pettivisaya",
     canon: "five",
-    tone: "#1f6f68",
+    tone: "var(--malachite)",
     summary:
       "Несчастливый удел. Голод и жажда не насыщаются. Жадность, не отпущенная при жизни, становится самим способом существования.",
     simile:
@@ -184,7 +184,7 @@ export const REALMS: Record<RealmId, Realm> = {
     name: "Животные",
     pali: "tiracchānayoni",
     canon: "five",
-    tone: "#c4842e",
+    tone: "var(--ochre)",
     summary:
       "Несчастливый удел. Существа живут инстинктом, страхом и взаимным пожиранием. Ясного нравственного выбора почти нет.",
     simile:
@@ -262,7 +262,7 @@ export const REALMS: Record<RealmId, Realm> = {
     name: "Асуры",
     pali: "asura",
     canon: "later-six",
-    tone: "#34508f",
+    tone: "var(--indigo)",
     summary:
       "В поздней шестеричной схеме асуры — отдельный удел зависти и борьбы. В палийском каноне отдельного удела асуров нет: их относят к богам или к духам.",
     simile:
@@ -342,7 +342,7 @@ export const REALMS: Record<RealmId, Realm> = {
     name: "Люди",
     pali: "manussa",
     canon: "five",
-    tone: "#e7d7b0",
+    tone: "var(--paper)",
     summary:
       "Счастливый удел, смешанный из приятного и болезненного. Только здесь в этой игре можно выйти из круга: есть выбор, встреча с Дхаммой и достаточно свободы, чтобы практиковать.",
     simile:
@@ -588,7 +588,7 @@ export const REALMS: Record<RealmId, Realm> = {
     name: "Боги",
     pali: "deva",
     canon: "five",
-    tone: "#e2c15a",
+    tone: "var(--gold)",
     summary:
       "Счастливый удел. Долгая жизнь и крайне приятные чувства. Заслуга здесь тратится, а не создаётся, и выход из круга в этой игре закрыт.",
     simile:
