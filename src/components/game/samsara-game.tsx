@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RealmDiorama } from "@/components/diorama/realm-diorama";
 import { IsoDie } from "@/components/game/iso-die";
-import { RealmVignette } from "@/components/game/realm-vignettes";
 import {
   acceptRebirth,
   choose,
@@ -130,15 +129,6 @@ const WHEEL_LABEL: Record<RealmId, string> = {
 
 const WHEEL_DRAW: RealmId[] = ["god", "asura", "animal", "hell", "ghost", "human"];
 
-const LABEL_INK: Record<RealmId, string> = {
-  hell: "#f6f0e4",
-  ghost: "#f6f0e4",
-  animal: "#1c1712",
-  asura: "#f6f0e4",
-  human: "#1c1712",
-  god: "#1c1712",
-};
-
 function polar(cx: number, cy: number, radius: number, degrees: number) {
   const angle = (degrees * Math.PI) / 180;
   return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius] as const;
@@ -159,6 +149,32 @@ function ringSector(
   return `M ${x0} ${y0} A ${outer} ${outer} 0 0 1 ${x1} ${y1} L ${x2} ${y2} A ${inner} ${inner} 0 0 0 ${x3} ${y3} Z`;
 }
 
+function sectorImageBox(
+  cx: number,
+  cy: number,
+  inner: number,
+  outer: number,
+  start: number,
+  end: number,
+) {
+  const points: Array<readonly [number, number]> = [];
+  for (let angle = start; angle <= end; angle += 4) {
+    points.push(polar(cx, cy, inner, angle), polar(cx, cy, outer, angle));
+  }
+  points.push(polar(cx, cy, inner, end), polar(cx, cy, outer, end));
+  const xs = points.map((point) => point[0]);
+  const ys = points.map((point) => point[1]);
+  const pad = 10;
+  const x = Math.min(...xs) - pad;
+  const y = Math.min(...ys) - pad;
+  return {
+    x,
+    y,
+    width: Math.max(...xs) - Math.min(...xs) + pad * 2,
+    height: Math.max(...ys) - Math.min(...ys) + pad * 2,
+  };
+}
+
 function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
   const cx = 280;
   const cy = 312;
@@ -169,6 +185,16 @@ function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
       role="img"
       aria-label="Колесо бытия: ступица, кольцо каммы, шесть уделов с иллюстрациями и двенадцать звеньев. Выход обозначен луной вне круга."
     >
+      <defs>
+        {WHEEL_DRAW.map((id, index) => {
+          const start = -120 + index * 60;
+          return (
+            <clipPath id={`realm-clip-${id}`} key={id}>
+              <path d={ringSector(cx, cy, 58, 176, start, start + 60)} />
+            </clipPath>
+          );
+        })}
+      </defs>
       <g aria-hidden="true">
         <path d="M228 118 C204 62, 232 24, 280 20 C328 24, 356 62, 332 118 C308 96, 252 96, 228 118 Z" fill="#1a1420" />
         <path d="M242 58 L228 28 L258 48 Z" fill="#1a1420" />
@@ -215,36 +241,58 @@ function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
         const start = -120 + index * 60;
         const end = start + 60;
         const mid = start + 30;
-        const [vx, vy] = polar(cx, cy, 112, mid);
-        const [lx, ly] = polar(cx, cy, 158, mid);
+        const [lx, ly] = polar(cx, cy, 154, mid);
+        const box = sectorImageBox(cx, cy, 58, 176, start, end);
         const selected = id === realm;
         const later = REALMS[id].canon === "later-six";
+        const label = WHEEL_LABEL[id];
+        const plate = Math.max(46, label.length * 11 + 16);
         return (
           <g key={id}>
             <path
               d={ringSector(cx, cy, 58, 176, start, end)}
               fill={REALMS[id].tone}
-              opacity={selected ? 1 : 0.55}
               stroke={later ? "#f6f0e4" : "#c6a15a"}
               strokeWidth={later ? 2 : 1.2}
               strokeDasharray={later ? "5 4" : undefined}
             />
-            <g transform={`translate(${vx} ${vy}) scale(1.45)`} opacity={selected ? 1 : 0.92}>
-              <RealmVignette id={id} />
-            </g>
+            <image
+              href={`realms/${id}.jpg`}
+              x={box.x}
+              y={box.y}
+              width={box.width}
+              height={box.height}
+              preserveAspectRatio="xMidYMid slice"
+              clipPath={`url(#realm-clip-${id})`}
+              opacity={selected ? 1 : 0.82}
+            />
+            <path
+              d={ringSector(cx, cy, 58, 176, start, end)}
+              fill="none"
+              stroke={later ? "#f6f0e4" : "#c6a15a"}
+              strokeWidth={later ? 2 : 1.2}
+              strokeDasharray={later ? "5 4" : undefined}
+            />
+            <rect
+              x={lx - plate / 2}
+              y={ly - 11}
+              width={plate}
+              height={22}
+              rx="4"
+              fill="#f3ead6"
+              stroke="#c6a15a"
+              strokeWidth="1"
+            />
             <text
               x={lx}
               y={ly}
               textAnchor="middle"
               dominantBaseline="middle"
-              fill={LABEL_INK[id]}
-              stroke={LABEL_INK[id] === "#1c1712" ? "#f6f0e4" : "#171c36"}
-              strokeWidth="3.5"
-              paintOrder="stroke"
+              fill="#1c1712"
               fontSize="15"
               fontWeight="700"
             >
-              {WHEEL_LABEL[id]}
+              {label}
             </text>
             <title>{REALMS[id].name}</title>
           </g>
@@ -374,7 +422,7 @@ export function SamsaraGame() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-3 py-5 sm:px-4">
+    <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-3 py-5 sm:px-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs tracking-[0.16em] text-primary uppercase">Колесо сансары</p>
@@ -395,7 +443,7 @@ export function SamsaraGame() {
       </header>
 
       <div className="border border-[#c6a15a] bg-[#1c2344] p-3">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <IsoDie
               value={state.lastRoll}
@@ -426,7 +474,7 @@ export function SamsaraGame() {
         </div>
       </div>
 
-      <section className="grid gap-4 xl:grid-cols-[minmax(420px,620px)_1fr]">
+      <section className="grid gap-4 xl:grid-cols-[minmax(560px,860px)_1fr]">
         <aside className="paper-card p-3 sm:p-4">
           <Wheel realm={state.realm} nidana={nidana.id} />
           <div className="mt-3">
