@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RealmDiorama } from "@/components/diorama/realm-diorama";
 import { IsoDie } from "@/components/game/iso-die";
+import { RealmVignette } from "@/components/game/realm-vignettes";
 import {
   acceptRebirth,
   choose,
@@ -159,40 +160,40 @@ function ringSector(
 }
 
 function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
-  const cx = 180;
-  const cy = 198;
+  const cx = 280;
+  const cy = 312;
   return (
     <svg
-      viewBox="0 0 360 390"
-      className="mx-auto h-auto w-full max-w-[22rem]"
+      viewBox="0 0 560 600"
+      className="mx-auto h-auto w-full"
       role="img"
-      aria-label="Колесо бытия: ступица, кольцо каммы, шесть уделов и двенадцать звеньев. Выход обозначен луной вне круга."
+      aria-label="Колесо бытия: ступица, кольцо каммы, шесть уделов с иллюстрациями и двенадцать звеньев. Выход обозначен луной вне круга."
     >
       <g aria-hidden="true">
-        <path d="M148 78 C132 42, 150 18, 180 16 C210 18, 228 42, 212 78 C198 64, 162 64, 148 78 Z" fill="#1a1420" />
-        <path d="M156 40 L148 22 L166 34 Z" fill="#1a1420" />
-        <path d="M204 40 L212 22 L194 34 Z" fill="#1a1420" />
-        <circle cx="168" cy="48" r="3.2" fill="#c6a15a" />
-        <circle cx="192" cy="48" r="3.2" fill="#c6a15a" />
-        <path d="M78 168 C52 176, 46 206, 62 228 C74 214, 78 196, 86 184 Z" fill="#1a1420" />
-        <path d="M282 168 C308 176, 314 206, 298 228 C286 214, 282 196, 274 184 Z" fill="#1a1420" />
+        <path d="M228 118 C204 62, 232 24, 280 20 C328 24, 356 62, 332 118 C308 96, 252 96, 228 118 Z" fill="#1a1420" />
+        <path d="M242 58 L228 28 L258 48 Z" fill="#1a1420" />
+        <path d="M318 58 L332 28 L302 48 Z" fill="#1a1420" />
+        <circle cx="262" cy="72" r="5" fill="#c6a15a" />
+        <circle cx="298" cy="72" r="5" fill="#c6a15a" />
+        <path d="M118 262 C78 274, 68 322, 94 356 C112 334, 118 306, 132 286 Z" fill="#1a1420" />
+        <path d="M442 262 C482 274, 492 322, 466 356 C448 334, 442 306, 428 286 Z" fill="#1a1420" />
       </g>
 
-      <circle cx={cx} cy={cy} r="132" fill="#12162c" stroke="#c6a15a" strokeWidth="2" />
+      <circle cx={cx} cy={cy} r="214" fill="#12162c" stroke="#c6a15a" strokeWidth="2.5" />
 
       {NIDANAS.map((item, index) => {
         const start = -120 + index * 30;
         const end = start + 30;
         const mid = start + 15;
-        const [lx, ly] = polar(cx, cy, 120, mid);
+        const [lx, ly] = polar(cx, cy, 196, mid);
         const active = item.id === nidana;
         return (
           <g key={item.id}>
             <path
-              d={ringSector(cx, cy, 110, 130, start, end)}
+              d={ringSector(cx, cy, 180, 212, start, end)}
               fill={active ? "#c6a15a" : "#243056"}
               stroke="#c6a15a"
-              strokeWidth="0.8"
+              strokeWidth="1"
             />
             <text
               x={lx}
@@ -200,7 +201,7 @@ function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
               textAnchor="middle"
               dominantBaseline="middle"
               fill={active ? "#1c1712" : "#f6f0e4"}
-              fontSize="8"
+              fontSize="13"
               fontWeight="700"
             >
               {index + 1}
@@ -214,19 +215,23 @@ function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
         const start = -120 + index * 60;
         const end = start + 60;
         const mid = start + 30;
-        const [lx, ly] = polar(cx, cy, 78, mid);
+        const [vx, vy] = polar(cx, cy, 112, mid);
+        const [lx, ly] = polar(cx, cy, 158, mid);
         const selected = id === realm;
         const later = REALMS[id].canon === "later-six";
         return (
           <g key={id}>
             <path
-              d={ringSector(cx, cy, 44, 108, start, end)}
+              d={ringSector(cx, cy, 58, 176, start, end)}
               fill={REALMS[id].tone}
-              opacity={selected ? 1 : 0.42}
+              opacity={selected ? 1 : 0.55}
               stroke={later ? "#f6f0e4" : "#c6a15a"}
-              strokeWidth={later ? 1.6 : 1}
-              strokeDasharray={later ? "4 3" : undefined}
+              strokeWidth={later ? 2 : 1.2}
+              strokeDasharray={later ? "5 4" : undefined}
             />
+            <g transform={`translate(${vx} ${vy}) scale(1.45)`} opacity={selected ? 1 : 0.92}>
+              <RealmVignette id={id} />
+            </g>
             <text
               x={lx}
               y={ly}
@@ -234,9 +239,9 @@ function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
               dominantBaseline="middle"
               fill={LABEL_INK[id]}
               stroke={LABEL_INK[id] === "#1c1712" ? "#f6f0e4" : "#171c36"}
-              strokeWidth="3"
+              strokeWidth="3.5"
               paintOrder="stroke"
-              fontSize="12"
+              fontSize="15"
               fontWeight="700"
             >
               {WHEEL_LABEL[id]}
@@ -246,11 +251,11 @@ function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
         );
       })}
 
-      <path d={ringSector(cx, cy, 32, 42, 180, 360)} fill="#f3ead6" stroke="#c6a15a" strokeWidth="1" />
-      <path d={ringSector(cx, cy, 32, 42, 0, 180)} fill="#2a241c" stroke="#c6a15a" strokeWidth="1" />
+      <path d={ringSector(cx, cy, 42, 56, 180, 360)} fill="#f3ead6" stroke="#c6a15a" strokeWidth="1.2" />
+      <path d={ringSector(cx, cy, 42, 56, 0, 180)} fill="#2a241c" stroke="#c6a15a" strokeWidth="1.2" />
 
-      <circle cx={cx} cy={cy} r="30" fill="#1a1420" stroke="#c6a15a" strokeWidth="1.5" />
-      <g fill="#e7d7b0" aria-hidden="true">
+      <circle cx={cx} cy={cy} r="40" fill="#1a1420" stroke="#c6a15a" strokeWidth="1.8" />
+      <g fill="#e7d7b0" aria-hidden="true" transform={`translate(${cx} ${cy}) scale(1.25) translate(${-cx} ${-cy})`}>
         <ellipse cx={cx - 8} cy={cy + 2} rx="7" ry="5" />
         <circle cx={cx - 14} cy={cy} r="3.2" />
         <path d={`M${cx - 2} ${cy + 1} C${cx + 4} ${cy - 8}, ${cx + 10} ${cy - 2}, ${cx + 8} ${cy + 6}`} fill="none" stroke="#e7d7b0" strokeWidth="1.4" />
@@ -266,8 +271,8 @@ function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
       </g>
 
       <g>
-        <circle cx="318" cy="46" r="11" fill="#f3ead6" stroke="#c6a15a" strokeWidth="1.5" />
-        <circle cx="323" cy="43" r="8" fill="#171c36" />
+        <circle cx="500" cy="58" r="16" fill="#f3ead6" stroke="#c6a15a" strokeWidth="1.8" />
+        <circle cx="507" cy="54" r="12" fill="#171c36" />
         <title>Луна вне круга: знак выхода</title>
       </g>
     </svg>
@@ -421,7 +426,7 @@ export function SamsaraGame() {
         </div>
       </div>
 
-      <section className="grid gap-4 lg:grid-cols-[minmax(280px,340px)_1fr]">
+      <section className="grid gap-4 xl:grid-cols-[minmax(420px,620px)_1fr]">
         <aside className="paper-card p-3 sm:p-4">
           <Wheel realm={state.realm} nidana={nidana.id} />
           <div className="mt-3">
