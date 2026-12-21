@@ -1,5 +1,6 @@
 /* Thangka layer, ported from the static mockup. Loaded after skeuo.css.
-   Images are expected in public/img/. Without them the fallback colours show. */
+   Image URLs come from --tk-img-* variables set on <html> in layout.tsx,
+   so they follow basePath. Without the files the fallback colours show. */
 
 :root {
   --tk-paper: #f3e8cd;
@@ -87,8 +88,10 @@ h3 {
   color: var(--tk-gold-light);
 }
 
+/* Yeseva One has no italic: the Pali name is set in the body face */
 .manuscript-sheet main > header .text-muted-foreground {
   color: var(--tk-gold-light);
+  font-family: var(--font-body), serif;
   font-style: italic;
 }
 
@@ -186,17 +189,20 @@ h3 {
   border: 0;
   border-inline: 1.5px solid var(--tk-ink);
   outline: 0;
-  background: var(--tk-lapis) url('/img/brocade.webp') center / 380px;
+  background: var(--tk-lapis) var(--tk-img-brocade, none) center / 380px;
   box-shadow: inset 0 0 40px rgba(5, 7, 15, 0.55);
 }
 
 .thangka > svg {
-  background: #2a56a0 url('/img/thangka_bg.webp') center / cover;
+  background: #2a56a0 var(--tk-img-ground, none) center / cover;
   box-shadow: 0 0 0 6px var(--tk-cinnabar), 0 0 0 7.5px var(--tk-gold-light), 0 0 0 12.5px var(--tk-orpiment), 0 0 0 14px var(--tk-lacquer-deep), 0 8px 18px 14px rgba(5, 7, 15, 0.5);
 }
 
+/* Body face: the display face has neither italic nor bold */
 .thangka-caption {
+  font-family: var(--font-body), serif;
   font-size: 19px;
+  font-style: italic;
   font-weight: 600;
   text-wrap: balance;
 }
@@ -231,10 +237,10 @@ h3 {
   z-index: -1;
   pointer-events: none;
   background:
-    url('/img/corner-tl.webp') left top / 46px no-repeat,
-    url('/img/corner-tr.webp') right top / 46px no-repeat,
-    url('/img/corner-bl.webp') left bottom / 46px no-repeat,
-    url('/img/corner-br.webp') right bottom / 46px no-repeat;
+    var(--tk-img-corner-tl, none) left top / 46px no-repeat,
+    var(--tk-img-corner-tr, none) right top / 46px no-repeat,
+    var(--tk-img-corner-bl, none) left bottom / 46px no-repeat,
+    var(--tk-img-corner-br, none) right bottom / 46px no-repeat;
 }
 
 .story-leaf {
@@ -273,7 +279,7 @@ h3 {
   padding: 20px 26px;
   border: 2px solid var(--tk-gold-deep);
   border-radius: 0;
-  background: linear-gradient(rgba(13, 17, 40, 0.86), rgba(13, 17, 40, 0.92)), var(--tk-indigo) url('/img/brocade.webp') center / 360px;
+  background: linear-gradient(rgba(13, 17, 40, 0.86), rgba(13, 17, 40, 0.92)), var(--tk-indigo) var(--tk-img-brocade, none) center / 360px;
   box-shadow: inset 0 0 0 3px var(--tk-indigo), inset 0 0 0 4.5px var(--tk-gold), 0 12px 24px -16px rgba(5, 7, 15, 0.9);
   color: var(--tk-chalk);
 }
