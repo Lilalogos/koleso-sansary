@@ -41,9 +41,9 @@ npm install
 npm run dev
 ```
 
-Сборка:
+Сборка кладёт статический сайт в папку `out`. Локально его можно открыть так:
 
 ```bash
 npm run build
-npm start
+npx serve out
 ```

@@ -173,51 +173,24 @@
 }
 
 .iso-die {
-  width: 8.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
   flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
-.iso-die .ik-plate {
-  display: block;
+.iso-die:disabled {
+  cursor: default;
+  opacity: 0.7;
 }
 
 .iso-die svg {
-  --ik-panel: #1c2344;
-  --ik-top: #f3ead6;
-  --ik-front: #e4d3b0;
-  --ik-side: #c6a15a;
-  --ik-well: #2a241c;
-  --ik-line: #f6f0e4;
-  --ik-detail: #d9d0c0;
-  --ik-live: #e4c57a;
-  --ik-ink: #1c1712;
-  --ik-ink-hi: #f6f0e4;
-  --ik-border: #c6a15a;
-}
-
-.iso-die .ik-fill {
-  fill: #9e2b24;
-}
-
-.sound-toggle {
-  min-height: 2rem;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid #c6a15a;
-  background: transparent;
-  color: #f6f0e4;
-}
-
-.realm-diorama {
-  margin: 0;
-}
-
-.realm-diorama-stage {
+  display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-}
-
-.realm-diorama figcaption {
-  margin-top: 0.4rem;
+  height: 100%;
 }
 
 .scroll-panel {
@@ -239,7 +212,7 @@
   border: 1px solid #2a241c;
 }
 
-.iso-die [role="button"]:focus-visible {
+.iso-die:focus-visible {
   outline: 2px solid #e4c57a;
   outline-offset: 3px;
 }

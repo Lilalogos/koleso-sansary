@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { SoundToggle } from "react-isokit";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RealmDiorama } from "@/components/diorama/realm-diorama";
 import { IsoDie } from "@/components/game/iso-die";
 import {
   acceptRebirth,
@@ -257,7 +255,7 @@ function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
               strokeDasharray={later ? "5 4" : undefined}
             />
             <image
-              href={`realms/${id}.jpg`}
+              href={`realms/${id}.webp`}
               x={box.x}
               y={box.y}
               width={box.width}
@@ -345,7 +343,7 @@ export function SamsaraGame() {
   const chainNote = nidanaNote(state);
   const canRoll = state.phase === "playing" && !rolling;
 
-  function roll() {
+  const roll = useCallback(() => {
     if (state.phase !== "playing" || rolling) return;
     setRolling(true);
     const wait = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420;
@@ -353,7 +351,7 @@ export function SamsaraGame() {
       setState((current) => takeTurn(current));
       setRolling(false);
     }, wait);
-  }
+  }, [rolling, state.phase]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -369,7 +367,7 @@ export function SamsaraGame() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, [canonOpen, canRoll, roll]);
 
   function restart() {
     setState(startGame());
@@ -386,9 +384,6 @@ export function SamsaraGame() {
           при наличии условий, и камма — одно из них. Выйти из круга можно только человеком.
         </p>
         {loadError ? <p className="mt-4 text-sm text-destructive">{loadError}</p> : null}
-        <div className="paper-card mt-6 max-w-md p-3">
-          <RealmDiorama realm="human" />
-        </div>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button size="lg" className="h-11 px-5" onClick={restart}>
             Войти в круг
@@ -432,7 +427,6 @@ export function SamsaraGame() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <SoundToggle className="sound-toggle">Звук</SoundToggle>
           <Button variant="outline" onClick={() => setCanonOpen((open) => !open)}>
             Канон
           </Button>
@@ -477,10 +471,7 @@ export function SamsaraGame() {
       <section className="grid gap-4 xl:grid-cols-[minmax(560px,860px)_1fr]">
         <aside className="paper-card p-3 sm:p-4">
           <Wheel realm={state.realm} nidana={nidana.id} />
-          <div className="mt-3">
-            <RealmDiorama realm={state.realm} />
-          </div>
-          <p className="mt-1 text-center text-xs text-muted-foreground">
+          <p className="mt-3 text-center text-xs text-muted-foreground">
             Луна вне круга — знак выхода.
           </p>
           <p className="mt-1 text-center text-xs text-muted-foreground">
