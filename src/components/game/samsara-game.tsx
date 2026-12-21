@@ -134,26 +134,35 @@ function Meter({
   );
 }
 
+const WHEEL_LABEL: Record<RealmId, string> = {
+  hell: "Ад",
+  ghost: "Духи",
+  animal: "Звери",
+  asura: "Асуры",
+  human: "Люди",
+  god: "Боги",
+};
+
 function Wheel({ realm }: { realm: RealmId }) {
   const active = REALM_ORDER.indexOf(realm);
   return (
-    <svg viewBox="0 0 220 220" className="mx-auto h-48 w-48 sm:h-56 sm:w-56" role="img" aria-label="Колесо уделов">
+    <svg viewBox="0 0 240 240" className="mx-auto h-52 w-52 sm:h-60 sm:w-60" role="img" aria-label="Колесо уделов">
       {REALM_ORDER.map((id, index) => {
         const start = (index / REALM_ORDER.length) * Math.PI * 2 - Math.PI / 2;
         const end = ((index + 1) / REALM_ORDER.length) * Math.PI * 2 - Math.PI / 2;
         const large = 0;
-        const x1 = 110 + Math.cos(start) * 96;
-        const y1 = 110 + Math.sin(start) * 96;
-        const x2 = 110 + Math.cos(end) * 96;
-        const y2 = 110 + Math.sin(end) * 96;
+        const x1 = 120 + Math.cos(start) * 104;
+        const y1 = 120 + Math.sin(start) * 104;
+        const x2 = 120 + Math.cos(end) * 104;
+        const y2 = 120 + Math.sin(end) * 104;
         const mid = (start + end) / 2;
-        const lx = 110 + Math.cos(mid) * 62;
-        const ly = 110 + Math.sin(mid) * 62;
+        const lx = 120 + Math.cos(mid) * 74;
+        const ly = 120 + Math.sin(mid) * 74;
         const selected = index === active;
         return (
           <g key={id}>
             <path
-              d={`M110 110 L${x1} ${y1} A96 96 0 ${large} 1 ${x2} ${y2} Z`}
+              d={`M120 120 L${x1} ${y1} A104 104 0 ${large} 1 ${x2} ${y2} Z`}
               fill={REALMS[id].tone}
               opacity={selected ? 1 : 0.38}
               stroke="#161310"
@@ -165,19 +174,19 @@ function Wheel({ realm }: { realm: RealmId }) {
               textAnchor="middle"
               dominantBaseline="middle"
               fill="#1a140e"
-              fontSize="11"
+              fontSize="13"
               fontWeight="700"
             >
-              {REALMS[id].name}
+              {WHEEL_LABEL[id]}
             </text>
           </g>
         );
       })}
-      <circle cx="110" cy="110" r="28" fill="#161310" stroke="#e0a24a" strokeWidth="2" />
-      <text x="110" y="106" textAnchor="middle" fill="#f4ead8" fontSize="9">
+      <circle cx="120" cy="120" r="30" fill="#161310" stroke="#e0a24a" strokeWidth="2" />
+      <text x="120" y="116" textAnchor="middle" fill="#f4ead8" fontSize="10">
         выход
       </text>
-      <text x="110" y="120" textAnchor="middle" fill="#e0a24a" fontSize="9">
+      <text x="120" y="130" textAnchor="middle" fill="#e0a24a" fontSize="10">
         человек
       </text>
     </svg>
@@ -278,6 +287,9 @@ export function SamsaraGame() {
       <section className="grid gap-4 lg:grid-cols-[280px_1fr]">
         <aside className="rounded-2xl border border-border bg-card/80 p-4">
           <Wheel realm={state.realm} />
+          <p className="mt-1 text-center text-xs text-muted-foreground">
+            Духи — голодные духи. Звери — животный удел.
+          </p>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{realm.summary}</p>
           <p className="mt-2 text-xs text-muted-foreground">{realm.source}</p>
           {realm.canon === "later-six" ? (
@@ -395,7 +407,13 @@ export function SamsaraGame() {
             <Die value={state.lastRoll} rolling={rolling} />
             <div>
               <p className="text-sm text-muted-foreground">Кубик</p>
-              <p className="text-lg">{state.lastRoll ? `Выпало ${state.lastRoll}` : "Ещё не бросали"}</p>
+              <p className="text-lg">
+                {state.skipNext
+                  ? "Ход пропущен: ум омрачён"
+                  : state.lastRoll
+                    ? `Выпало ${state.lastRoll}`
+                    : "Ещё не бросали"}
+              </p>
             </div>
           </div>
           <Button
