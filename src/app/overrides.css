@@ -95,3 +95,31 @@
 .shelf-panel {
   margin-top: 0.6rem;
 }
+
+.thangka {
+  margin: 6px;
+  padding: 0.5rem;
+  background: var(--paper-deep);
+  border: 10px solid var(--cinnabar);
+  outline: 2px solid var(--gold);
+  outline-offset: -12px;
+  box-shadow: 0 0 0 6px var(--indigo);
+}
+
+.thangka-caption {
+  margin-top: 0.75rem;
+  color: var(--ink);
+  font-family: var(--font-philosopher), serif;
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.thangka-note {
+  margin-top: 0.35rem;
+  color: var(--muted-ink);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}

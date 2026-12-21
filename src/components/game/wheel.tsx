@@ -1,6 +1,6 @@
 import { NIDANAS, type NidanaId } from "@/lib/game/nidanas";
 import { REALMS } from "@/lib/game/realms";
-import type { RealmId } from "@/lib/game/types";
+import type { Field, FieldKind, RealmId } from "@/lib/game/types";
 
 const WHEEL_LABEL: Record<RealmId, string> = {
   hell: "Ад",
@@ -12,6 +12,21 @@ const WHEEL_LABEL: Record<RealmId, string> = {
 };
 
 const WHEEL_DRAW: RealmId[] = ["god", "asura", "animal", "hell", "ghost", "human"];
+
+const TRACK_ROWS = [72, 92, 112, 132];
+const STONE_GAP = 13;
+const TRACK_SPAN = 50;
+
+const STONE_FILL: Record<FieldKind, string> = {
+  birth: "var(--paper)",
+  virtue: "var(--gold)",
+  practice: "var(--gold)",
+  vice: "var(--ink)",
+  passion: "var(--ink)",
+  worldly: "var(--ochre)",
+  gate: "var(--malachite)",
+  death: "var(--cinnabar)",
+};
 
 function polar(cx: number, cy: number, radius: number, degrees: number) {
   const angle = (degrees * Math.PI) / 180;
@@ -59,23 +74,57 @@ function sectorImageBox(
   };
 }
 
+function trackPoints(cx: number, cy: number, mid: number, count: number) {
+  const caps = TRACK_ROWS.map((radius) =>
+    Math.max(1, Math.floor((radius * TRACK_SPAN * Math.PI) / 180 / STONE_GAP)),
+  );
+  let first = TRACK_ROWS.length - 1;
+  let room = caps[first];
+  while (room < count && first > 0) {
+    first -= 1;
+    room += caps[first];
+  }
+  const points: Array<readonly [number, number]> = [];
+  let left = count;
+  for (let row = first; row < TRACK_ROWS.length; row += 1) {
+    const rowsLeft = TRACK_ROWS.length - row;
+    const take = rowsLeft === 1 ? left : Math.min(caps[row], Math.ceil(left / rowsLeft));
+    const radius = TRACK_ROWS[row];
+    const natural = ((STONE_GAP / radius) * 180) / Math.PI;
+    const step = take > 1 ? Math.min(natural, 56 / (take - 1)) : natural;
+    const forward = (row - first) % 2 === 0;
+    for (let index = 0; index < take; index += 1) {
+      const offset = (index - (take - 1) / 2) * step;
+      points.push(polar(cx, cy, radius, mid + (forward ? offset : -offset)));
+    }
+    left -= take;
+  }
+  return points;
+}
+
 export function Wheel({
   realm,
   nidana,
   moonLit = false,
+  fields,
+  position,
 }: {
   realm: RealmId;
   nidana: NidanaId;
   moonLit?: boolean;
+  fields?: Field[];
+  position?: number;
 }) {
   const cx = 280;
   const cy = 312;
+  const trackMid = -120 + WHEEL_DRAW.indexOf(realm) * 60 + 30;
+  const stones = fields ? trackPoints(cx, cy, trackMid, fields.length) : [];
   return (
     <svg
       viewBox="0 0 560 600"
       className="mx-auto h-auto w-full"
       role="img"
-      aria-label="Колесо бытия: ступица, кольцо каммы, шесть уделов с иллюстрациями и двенадцать звеньев. Выход обозначен луной вне круга."
+      aria-label="Колесо бытия: ступица, кольцо каммы, шесть уделов с иллюстрациями и двенадцать звеньев. В текущем уделе камнями выложены поля этой жизни. Выход обозначен луной вне круга."
     >
       <defs>
         {WHEEL_DRAW.map((id, index) => {
@@ -190,6 +239,28 @@ export function Wheel({
           </g>
         );
       })}
+
+      {fields
+        ? stones.map(([x, y], index) => {
+            const item = fields[index];
+            const here = index === position;
+            const passed = typeof position === "number" && index < position;
+            return (
+              <g key={item.id} opacity={passed ? 0.6 : 1}>
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={here ? 7.5 : 5}
+                  fill={here ? "var(--paper)" : STONE_FILL[item.kind]}
+                  stroke={here ? "var(--cinnabar)" : "var(--paper)"}
+                  strokeWidth={here ? 3 : 1.2}
+                />
+                {here ? <circle cx={x} cy={y} r="2.5" fill="var(--cinnabar)" /> : null}
+                <title>{`${index + 1}. ${item.name}${here ? " — текущее поле" : ""}`}</title>
+              </g>
+            );
+          })
+        : null}
 
       <path d={ringSector(cx, cy, 42, 56, 180, 360)} fill="var(--paper)" stroke="var(--gold)" strokeWidth="1.2" />
       <path d={ringSector(cx, cy, 42, 56, 0, 180)} fill="var(--ink)" stroke="var(--gold)" strokeWidth="1.2" />
