@@ -1,0 +1,566 @@
+/* Skeuomorphic layer. Single light source: top-left. Loaded after overrides.css. */
+
+:root {
+  --font-manrope: var(--font-body);
+  --font-philosopher: var(--font-display);
+  --lacquer: #24140e;
+  --lacquer-hi: #4a2a1a;
+  --bronze-lo: #4e3618;
+  --bronze: #8a6430;
+  --bronze-hi: #d9b877;
+  --gold-leaf: #e2c27a;
+  --gold-shade: #8f6d2c;
+  --bone: #ece0c4;
+  --wax: #8a211c;
+  --wax-hi: #a8322a;
+  --paper-edge: #d8c79f;
+  --glint: #fff6df;
+  --shadow-rest: 1px 2px 2px color-mix(in srgb, var(--ink) 35%, transparent), 3px 6px 10px color-mix(in srgb, var(--ink) 25%, transparent);
+  --shadow-lift: 2px 4px 4px color-mix(in srgb, var(--ink) 35%, transparent), 8px 16px 24px color-mix(in srgb, var(--ink) 30%, transparent);
+  --emboss: inset 1px 1px 0 color-mix(in srgb, var(--glint) 55%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--ink) 45%, transparent);
+  --engrave: inset 1px 1px 2px color-mix(in srgb, var(--ink) 55%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--glint) 30%, transparent);
+  --ease-press: cubic-bezier(0.3, 0, 0.4, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0 0.1 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.35' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.03 0 0 0 0 0.02 0 0 0 -1.6 1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+h3,
+.font-heading,
+.thangka-caption,
+.scene-caption {
+  font-family: var(--font-display), var(--font-body), serif;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+
+/* Table */
+body {
+  background-color: var(--lacquer);
+  background-image:
+    radial-gradient(120% 90% at 12% 0%, color-mix(in srgb, var(--glint) 14%, transparent), transparent 55%),
+    radial-gradient(140% 120% at 50% 40%, transparent 55%, color-mix(in srgb, var(--ink) 70%, transparent)),
+    var(--wood-grain),
+    linear-gradient(170deg, var(--lacquer-hi), var(--lacquer) 60%);
+}
+
+.skeuo-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Brocade underlay */
+.leaf-frame {
+  padding: 0.8rem;
+  border-radius: 3px;
+  box-shadow:
+    var(--shadow-lift),
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent),
+    inset 0 0 22px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.leaf-frame[data-realm='human'] {
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold) 16%, transparent) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold) 16%, transparent) 0 1px, transparent 1px 9px),
+    var(--cloth);
+}
+
+/* Sheet: paper lives on its own layer so no filter touches text */
+.leaf-frame .manuscript-sheet.manuscript-sheet {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  clip-path: none;
+  filter: none;
+}
+
+.sheet-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  filter: drop-shadow(3px 10px 14px color-mix(in srgb, var(--ink) 50%, transparent));
+}
+
+.sheet-ground {
+  position: absolute;
+  inset: 0;
+  background-color: var(--paper);
+  background-image:
+    var(--grain),
+    radial-gradient(130% 100% at 10% 0%, color-mix(in srgb, var(--glint) 40%, transparent), transparent 50%),
+    var(--sheet-tint, linear-gradient(180deg, color-mix(in srgb, var(--paper) 88%, var(--ochre)), var(--paper) 18%, var(--paper) 82%, color-mix(in srgb, var(--paper) 86%, var(--ochre))));
+  box-shadow: inset 0 0 60px color-mix(in srgb, var(--ochre) 22%, transparent);
+  clip-path: polygon(1.4% 0.7%, 9% 0.2%, 21% 0.9%, 34% 0.15%, 49% 0.8%, 63% 0.25%, 77% 0.95%, 90% 0.3%, 98.4% 1.2%, 99.3% 9%, 98.6% 23%, 99.4% 39%, 98.5% 55%, 99.2% 72%, 98.4% 87%, 99% 98.2%, 91% 99.3%, 74% 98.6%, 58% 99.4%, 41% 98.5%, 26% 99.2%, 12% 98.4%, 1.8% 99%, 0.6% 90%, 1.3% 73%, 0.4% 57%, 1.2% 40%, 0.5% 23%, 1.1% 8%);
+}
+
+.leaf-frame[data-realm='hell'] {
+  --sheet-tint: linear-gradient(180deg, var(--paper) 0%, var(--paper) 68%, color-mix(in srgb, var(--cinnabar) 42%, var(--ink)) 100%);
+}
+
+.leaf-frame[data-realm='ghost'] {
+  --sheet-tint: linear-gradient(180deg, color-mix(in srgb, var(--paper) 78%, var(--ochre)), var(--paper));
+}
+
+.leaf-frame[data-realm='animal'] {
+  --sheet-tint: linear-gradient(180deg, color-mix(in srgb, var(--paper) 82%, var(--malachite)), var(--paper) 40%, color-mix(in srgb, var(--paper) 88%, var(--brown)));
+}
+
+.leaf-frame[data-realm='god'] {
+  --sheet-tint: linear-gradient(180deg, color-mix(in srgb, var(--paper) 70%, var(--gold)), var(--paper));
+}
+
+/* Colophon header */
+.manuscript-sheet main > header {
+  padding: 0.2rem 0 0.7rem;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  background: none;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--glint) 60%, transparent);
+  color: var(--ink);
+}
+
+.manuscript-sheet main > header .text-primary {
+  color: var(--gold-ink);
+}
+
+.manuscript-sheet main > header .text-muted-foreground {
+  color: var(--cinnabar);
+  font-style: italic;
+}
+
+.manuscript-sheet main > header button:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Bronze plate: default button. --wood is reused by the base hover rule. */
+[data-slot='button'] {
+  --wood: linear-gradient(145deg, #e6cc94, #c39a55 55%, #a07a3c);
+  border: 1px solid var(--bronze-lo);
+  border-radius: 4px;
+  color: var(--ink);
+  box-shadow: var(--emboss), 0 3px 0 var(--bronze-lo), var(--shadow-rest);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--glint) 45%, transparent);
+  transition: transform 160ms var(--ease-press), box-shadow 160ms var(--ease-press);
+}
+
+[data-slot='button']:hover:not(:disabled) {
+  border-bottom-width: 1px;
+  box-shadow: var(--emboss), 0 4px 0 var(--bronze-lo), var(--shadow-lift);
+}
+
+[data-slot='button']:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--engrave), 0 1px 0 var(--bronze-lo);
+  transition-duration: 90ms;
+}
+
+[data-slot='button']:disabled {
+  --wood: linear-gradient(145deg, #b9a987, #8f8163);
+  border-style: solid;
+  box-shadow: none;
+  text-decoration: none;
+  opacity: 0.6;
+}
+
+/* Cloth bookmarks sticking out over the sheet edge */
+@media (min-width: 1024px) {
+  .manuscript-sheet main > header > div:last-child {
+    align-self: flex-start;
+    gap: 0.6rem;
+  }
+
+  .manuscript-sheet main > header [data-slot='button'] {
+    --wood:
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 16%, transparent) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, color-mix(in srgb, var(--cinnabar) 70%, var(--ink)), var(--cinnabar) 40%, var(--wax));
+    height: auto;
+    margin-top: -2.6rem;
+    padding: 1.9rem 0.95rem 0.6rem;
+    border: 0;
+    border-radius: 0 0 3px 3px;
+    color: var(--bone);
+    box-shadow: var(--shadow-rest), inset 0 -2px 0 color-mix(in srgb, var(--gold) 70%, transparent);
+    text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 60%, transparent);
+  }
+
+  .manuscript-sheet main > header [data-slot='button']:last-child {
+    --wood:
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 20%, transparent) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, var(--ink), var(--indigo) 40%, var(--cloth));
+  }
+
+  .manuscript-sheet main > header [data-slot='button']:hover:not(:disabled) {
+    color: var(--bone);
+    transform: translateY(4px);
+    box-shadow: var(--shadow-lift), inset 0 -2px 0 var(--gold-leaf);
+  }
+
+  .manuscript-sheet main > header [data-slot='button']:active:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-rest), inset 0 -2px 0 var(--gold-leaf);
+  }
+}
+
+/* Thangka: rollers with bronze finials, brocade border */
+.scroll-roller {
+  position: relative;
+  z-index: 1;
+  height: 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #6b4526 0%, #b5814a 22%, #7a4f2a 50%, #3d2413 100%);
+  box-shadow: var(--shadow-rest);
+}
+
+.scroll-roller::before,
+.scroll-roller::after {
+  content: '';
+  position: absolute;
+  top: -18%;
+  width: 1.1rem;
+  height: 136%;
+  border-radius: 40%;
+  background: radial-gradient(circle at 35% 30%, var(--bronze-hi), var(--bronze) 55%, var(--bronze-lo));
+  box-shadow: 1px 2px 3px color-mix(in srgb, var(--ink) 50%, transparent);
+}
+
+.scroll-roller::before {
+  left: -0.5rem;
+}
+
+.scroll-roller::after {
+  right: -0.5rem;
+}
+
+.thangka {
+  border-color: transparent;
+  background:
+    var(--grain) padding-box,
+    linear-gradient(var(--paper-deep), var(--paper-deep)) padding-box,
+    repeating-linear-gradient(45deg, transparent 0 5px, color-mix(in srgb, var(--gold) 38%, transparent) 5px 6px) border-box,
+    repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--ink) 30%, transparent) 5px 6px) border-box,
+    linear-gradient(135deg, var(--wax-hi), var(--cinnabar) 40%, var(--wax)) border-box;
+  box-shadow:
+    0 0 0 6px var(--indigo),
+    inset 3px 4px 14px color-mix(in srgb, var(--ink) 45%, transparent),
+    inset 0 0 40px color-mix(in srgb, var(--ochre) 30%, transparent);
+}
+
+/* Manuscript leaves: deckle edge on a pseudo-element, text stays unfiltered */
+.paper-card,
+.chronicle {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+.paper-card::before,
+.chronicle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--paper);
+  background-image:
+    var(--grain),
+    linear-gradient(135deg, color-mix(in srgb, var(--glint) 55%, var(--paper)), var(--paper) 35%, var(--paper-deep));
+  box-shadow: 0 0 0 1px var(--paper-edge), 3px 5px 9px color-mix(in srgb, var(--ink) 38%, transparent);
+  filter: url(#deckle);
+}
+
+.story-leaf {
+  padding: 1.25rem 1.4rem 1.3rem;
+}
+
+.story-leaf h2 {
+  font-size: 1.9rem;
+  line-height: 1.15;
+}
+
+.story-leaf .text-primary {
+  color: var(--cinnabar);
+  font-style: italic;
+}
+
+.story-leaf .story-text {
+  background-image: repeating-linear-gradient(180deg, transparent 0 calc(1.75em - 1px), color-mix(in srgb, var(--ink) 13%, transparent) calc(1.75em - 1px) 1.75em);
+}
+
+.story-leaf .story-text::first-letter {
+  float: left;
+  margin: 0.1em 0.12em 0 0;
+  font-family: var(--font-display), serif;
+  font-size: 3.3em;
+  font-weight: 700;
+  line-height: 0.8;
+  color: var(--cinnabar);
+  text-shadow: 1px 1px 0 color-mix(in srgb, var(--gold) 70%, transparent);
+}
+
+/* Lacquer tray with the bone die */
+.dice-bar {
+  border: 0;
+  border-radius: 6px;
+  background-color: var(--lacquer);
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--glint) 12%, transparent), transparent 40%),
+    var(--wood-grain),
+    linear-gradient(160deg, var(--lacquer-hi), var(--lacquer) 70%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent),
+    inset 2px 3px 8px color-mix(in srgb, var(--ink) 70%, transparent),
+    var(--shadow-rest);
+  color: var(--bone);
+}
+
+.dice-bar .dice-kicker {
+  color: var(--gold-leaf);
+}
+
+.iso-die {
+  width: 4.75rem;
+  height: 4.75rem;
+  transition: transform 160ms var(--ease-press);
+}
+
+.iso-die svg {
+  overflow: visible;
+}
+
+.iso-die:hover:not(:disabled) {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+.iso-die:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.iso-die-body,
+.iso-die-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.iso-die-tumbling .iso-die-body {
+  animation: die-tumble calc(900ms * var(--motion)) cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+
+.iso-die-tumbling .iso-die-shadow {
+  animation: die-shadow calc(900ms * var(--motion)) ease-out;
+}
+
+@keyframes die-tumble {
+  0% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-22px) rotate(200deg); }
+  60% { transform: translateY(0) rotate(350deg); }
+  75% { transform: translateY(-5px) rotate(363deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+
+@keyframes die-shadow {
+  0% { transform: scale(1); opacity: 0.4; }
+  30% { transform: scale(0.6); opacity: 0.2; }
+  60% { transform: scale(1); opacity: 0.4; }
+  75% { transform: scale(0.9); opacity: 0.35; }
+  100% { transform: scale(1); opacity: 0.4; }
+}
+
+/* Meters: wooden tray with sockets, beads on a cord, stones, oil lamps */
+.paper-card:has(.meter) {
+  color: var(--bone);
+}
+
+.paper-card:has(.meter)::before {
+  border-radius: 5px;
+  background-color: var(--lacquer);
+  background-image: var(--wood-grain), linear-gradient(160deg, var(--lacquer-hi), var(--lacquer) 70%);
+  box-shadow: var(--engrave), inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent), var(--shadow-rest);
+  filter: none;
+}
+
+.paper-card:has(.meter) .meter-head {
+  border-bottom-color: color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.paper-card:has(.meter) .meter-count {
+  color: var(--gold-leaf);
+}
+
+.beads {
+  gap: 0.3rem;
+  padding: 0.15rem 0;
+}
+
+.beads:has(.bead-light) {
+  background: linear-gradient(180deg, transparent calc(0.55rem - 1px), var(--cinnabar) calc(0.55rem - 1px), var(--cinnabar) calc(0.55rem + 1px), transparent calc(0.55rem + 1px)) 0 0 / 100% 1.1rem;
+}
+
+.bead {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 70%, var(--lacquer));
+  box-shadow: inset 1px 1px 2px color-mix(in srgb, var(--ink) 90%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--glint) 22%, transparent);
+}
+
+.bead-light.bead-filled {
+  background: radial-gradient(circle at 34% 30%, var(--glint), var(--gold-leaf) 35%, var(--gold-shade) 85%);
+  box-shadow: 1px 2px 2px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.bead-dark.bead-filled {
+  background: radial-gradient(circle at 34% 30%, #8a8478, #3a352e 40%, #14110d 90%);
+  box-shadow: 1px 2px 2px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.lamp {
+  width: 1.1rem;
+  height: 1.5rem;
+  fill: color-mix(in srgb, var(--bronze) 55%, var(--lacquer));
+  stroke: var(--bronze-lo);
+}
+
+.lamp-lit {
+  fill: var(--bronze);
+  filter: drop-shadow(0 -2px 4px color-mix(in srgb, var(--ochre) 80%, transparent));
+}
+
+.lamp-flame {
+  stroke: none;
+}
+
+.lamp-lit .lamp-flame {
+  fill: #f3c15a;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lamp-flicker 2.4s ease-in-out infinite;
+}
+
+.lamp:nth-child(3n) .lamp-flame {
+  animation-delay: -0.8s;
+}
+
+.lamp:nth-child(3n + 1) .lamp-flame {
+  animation-delay: -1.5s;
+}
+
+@keyframes lamp-flicker {
+  0%, 100% { transform: scale(1, 1); opacity: 1; }
+  40% { transform: scale(0.92, 1.08); }
+  70% { transform: scale(1.05, 0.94); opacity: 0.85; }
+}
+
+/* Wax seals */
+.seal {
+  min-height: 2rem;
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 47% 53% 50% 50% / 58% 46% 54% 42%;
+  font-family: var(--font-display), var(--font-body), serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.seal:not(.seal-met) {
+  color: var(--muted-ink);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cinnabar) 14%, transparent), transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cinnabar) 32%, transparent);
+}
+
+.seal-met {
+  color: #f6e3c8;
+  background: radial-gradient(120% 140% at 30% 20%, var(--wax-hi), var(--wax) 55%, #5c1411);
+  box-shadow:
+    inset 1px 1px 1px color-mix(in srgb, var(--glint) 35%, transparent),
+    inset -2px -3px 5px color-mix(in srgb, var(--ink) 55%, transparent),
+    2px 3px 4px color-mix(in srgb, var(--ink) 45%, transparent);
+  text-shadow: -1px -1px 0 color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+/* Shelf: palm leaves on a cord */
+.shelf-tab {
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--lacquer-hi), var(--lacquer));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 55%, transparent), var(--shadow-rest);
+  color: var(--bone);
+  transition: transform 160ms var(--ease-press);
+}
+
+.shelf-tab:hover {
+  transform: translateY(-2px);
+}
+
+.shelf-tab:active {
+  transform: translateY(1px);
+}
+
+.shelf-tab-open {
+  background: linear-gradient(180deg, var(--wax-hi), var(--wax));
+  box-shadow: inset 0 1px 0 var(--gold-leaf), var(--shadow-rest);
+  text-decoration: none;
+}
+
+.pothi-cord {
+  border: 0;
+  outline: 0;
+  background: linear-gradient(180deg, var(--paper), var(--paper-deep));
+  box-shadow: 0 0 0 1px var(--paper-edge), var(--shadow-rest);
+}
+
+.pothi-cord::before {
+  background: var(--cinnabar);
+}
+
+.pothi {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--glint) 30%, transparent), transparent 30%, color-mix(in srgb, var(--ochre) 10%, transparent));
+}
+
+.pothi-current {
+  background: linear-gradient(90deg, var(--gold-leaf), color-mix(in srgb, var(--gold) 40%, var(--paper)));
+  box-shadow: var(--shadow-rest);
+}
+
+.pothi-hole {
+  border: 0;
+  background: var(--lacquer);
+  box-shadow: var(--engrave);
+}
+
+/* Dialog scroll */
+.modal-veil {
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+
+.scroll-panel {
+  border: 0;
+  background-color: var(--paper);
+  background-image:
+    var(--grain),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 14%, transparent), transparent 6%, transparent 94%, color-mix(in srgb, var(--ink) 14%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-die-tumbling .iso-die-body,
+  .iso-die-tumbling .iso-die-shadow,
+  .lamp-lit .lamp-flame {
+    animation: none;
+  }
+
+  [data-slot='button'],
+  .iso-die,
+  .shelf-tab {
+    transition: none;
+  }
+}
