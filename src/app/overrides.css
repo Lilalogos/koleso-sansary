@@ -1,28 +1,60 @@
+.manuscript-sheet main > header {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--ink);
+  background: linear-gradient(180deg, var(--brown), var(--ink));
+  box-shadow: inset 0 0 0 2px var(--gold-ink);
+  color: var(--paper);
+}
+
+.manuscript-sheet main > header .text-primary {
+  color: var(--gold);
+}
+
+.manuscript-sheet main > header .text-muted-foreground {
+  color: var(--paper);
+}
+
+.manuscript-sheet main > header button:focus-visible {
+  outline-color: var(--gold);
+}
+
 .dice-bar {
-  border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
-  background: transparent;
-  color: var(--ink);
+  padding: 0.75rem;
+  border: 1px solid var(--ink);
+  background: linear-gradient(180deg, var(--brown), var(--ink));
+  box-shadow: inset 0 0 0 2px var(--gold-ink);
+  color: var(--paper);
 }
 
 .dice-bar .dice-kicker,
 .dice-bar .dice-hint {
-  color: var(--muted-ink);
+  color: var(--paper);
 }
 
 .dice-bar button:focus-visible,
 .dice-bar .iso-die:focus-visible {
-  outline-color: var(--ink);
+  outline-color: var(--gold);
 }
 
-.dice-bar .iso-die {
-  border-radius: 999px;
-  background: radial-gradient(
-    ellipse at 50% 60%,
-    color-mix(in srgb, var(--ink) 26%, transparent) 0 48%,
-    transparent 70%
-  );
+.paper-card,
+.chronicle {
+  border: 3px solid var(--brown);
+  border-radius: 0;
+  outline: 1px solid var(--gold-ink);
+  outline-offset: -6px;
+  background: linear-gradient(180deg, var(--paper), var(--paper-deep));
+}
+
+.chronicle {
+  padding: 1rem;
+}
+
+.meter-head {
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .seal {
@@ -75,25 +107,59 @@
 
 .shelf-tab {
   min-height: 2.75rem;
-  padding: 0.45rem 0.9rem;
+  padding: 0.45rem 1rem;
   border: 1px solid var(--ink);
-  border-bottom-width: 3px;
   border-radius: 2px 2px 0 0;
-  background: var(--paper-deep);
-  color: var(--ink);
+  background: linear-gradient(180deg, var(--brown), var(--ink));
+  box-shadow: inset 0 0 0 2px var(--gold-ink);
+  color: var(--paper);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
 
+.shelf-tab:focus-visible {
+  outline-color: var(--gold-ink);
+}
+
 .shelf-tab-open {
-  background: var(--paper);
-  border-bottom-color: var(--gold-ink);
+  background: var(--cinnabar);
+  box-shadow: inset 0 0 0 2px var(--gold);
   text-decoration: underline;
 }
 
 .shelf-panel {
   margin-top: 0.6rem;
+}
+
+.pothi-cord {
+  gap: 0;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  padding-right: 0.5rem;
+  border: 3px solid var(--brown);
+  outline: 1px solid var(--gold-ink);
+  outline-offset: -6px;
+  background: linear-gradient(180deg, var(--paper), var(--paper-deep));
+}
+
+.pothi {
+  min-height: 2.5rem;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pothi-current {
+  background: linear-gradient(
+    90deg,
+    var(--gold),
+    color-mix(in srgb, var(--gold) 45%, var(--paper))
+  );
+  box-shadow: none;
+  font-weight: 700;
+  transform: none;
 }
 
 .thangka {
