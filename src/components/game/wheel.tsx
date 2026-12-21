@@ -31,8 +31,10 @@ const STONE_FILL: Record<FieldKind, string> = {
 const INK = '#1c1712';
 const GLINT = '#fff6df';
 const LEAF = '#f1dfb0';
-const DISPLAY = { fontFamily: 'var(--font-display), var(--font-body), serif' };
 const NUMERAL = { fontFamily: 'var(--font-body), serif' };
+
+// Yama holds the wheel: the image sits behind the rim, its outer strips (claws) lie over it.
+const YAMA = { x: 177.5, y: 24, width: 205, height: 103, claw: 49 };
 
 function polar(cx: number, cy: number, radius: number, degrees: number) {
   const angle = (degrees * Math.PI) / 180;
@@ -141,6 +143,13 @@ export function Wheel({
             </clipPath>
           );
         })}
+        <clipPath id='w-hub-clip'>
+          <circle cx={cx} cy={cy} r='40' />
+        </clipPath>
+        <clipPath id='w-claws-clip'>
+          <rect x={YAMA.x} y={YAMA.y} width={YAMA.claw} height={YAMA.height} />
+          <rect x={YAMA.x + YAMA.width - YAMA.claw} y={YAMA.y} width={YAMA.claw} height={YAMA.height} />
+        </clipPath>
         <linearGradient id='w-bronze' x1='0' y1='0' x2='1' y2='1'>
           <stop offset='0' stopColor='#d9b877' />
           <stop offset='0.45' stopColor='#8a6430' />
@@ -183,15 +192,14 @@ export function Wheel({
           <feComposite in2='SourceGraphic' operator='in' />
         </filter>
       </defs>
-      <g aria-hidden='true'>
-        <path d='M228 118 C204 62, 232 24, 280 20 C328 24, 356 62, 332 118 C308 96, 252 96, 228 118 Z' fill='var(--ink)' />
-        <path d='M242 58 L228 28 L258 48 Z' fill='var(--ink)' />
-        <path d='M318 58 L332 28 L302 48 Z' fill='var(--ink)' />
-        <circle cx='262' cy='72' r='5' fill='var(--gold)' />
-        <circle cx='298' cy='72' r='5' fill='var(--gold)' />
-        <path d='M118 262 C78 274, 68 322, 94 356 C112 334, 118 306, 132 286 Z' fill='var(--ink)' />
-        <path d='M442 262 C482 274, 492 322, 466 356 C448 334, 442 306, 428 286 Z' fill='var(--ink)' />
-      </g>
+      <image
+        href='img/yama.webp'
+        x={YAMA.x}
+        y={YAMA.y}
+        width={YAMA.width}
+        height={YAMA.height}
+        aria-hidden='true'
+      />
 
       <circle cx={cx + 4} cy={cy + 6} r='216' fill={INK} opacity='0.35' aria-hidden='true' />
       <circle cx={cx} cy={cy} r='214' fill='url(#w-disc)' stroke='url(#w-bronze)' strokeWidth='5' />
@@ -330,7 +338,7 @@ export function Wheel({
               fill={LEAF}
               fontSize='16'
               fontWeight='700'
-              style={DISPLAY}
+              style={NUMERAL}
             >
               {label}
             </text>
@@ -385,7 +393,29 @@ export function Wheel({
           strokeWidth='1.6'
         />
       </g>
+      <image
+        href='img/hub.webp'
+        x={cx - 40}
+        y={cy - 40}
+        width='80'
+        height='80'
+        preserveAspectRatio='xMidYMid slice'
+        clipPath='url(#w-hub-clip)'
+        aria-hidden='true'
+      />
+      <circle cx={cx} cy={cy} r='40' fill='none' stroke='url(#w-gold)' strokeWidth='2' aria-hidden='true' />
       <circle cx={cx} cy={cy} r='40' fill='url(#w-gloss)' opacity='0.35' pointerEvents='none' aria-hidden='true' />
+
+      <image
+        href='img/yama.webp'
+        x={YAMA.x}
+        y={YAMA.y}
+        width={YAMA.width}
+        height={YAMA.height}
+        clipPath='url(#w-claws-clip)'
+        pointerEvents='none'
+        aria-hidden='true'
+      />
 
       <g className={moonLit ? 'moon-lit' : undefined}>
         <circle cx='500' cy='58' r='16' fill='url(#w-pearl)' stroke='url(#w-gold)' strokeWidth='1.8' />
