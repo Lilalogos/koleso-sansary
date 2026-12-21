@@ -1,8 +1,11 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { SoundToggle } from "react-isokit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RealmDiorama } from "@/components/diorama/realm-diorama";
+import { IsoDie } from "@/components/game/iso-die";
 import {
   acceptRebirth,
   choose,
@@ -15,7 +18,8 @@ import {
   startGame,
   takeTurn,
 } from "@/lib/game/engine";
-import { REALM_ORDER, REALMS, realmById } from "@/lib/game/realms";
+import { NIDANAS, nidanaById, nidanaFor, nidanaNote, type NidanaId } from "@/lib/game/nidanas";
+import { REALMS, realmById } from "@/lib/game/realms";
 import type { FieldKind, GameState, RealmId } from "@/lib/game/types";
 
 const SAVE_KEY = "koleso-sansary-v1";
@@ -83,27 +87,6 @@ const KIND_LABEL: Record<FieldKind, string> = {
   death: "смерть",
 };
 
-const PIPS: Record<number, number[]> = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8],
-};
-
-function Die({ value, rolling }: { value: number | null; rolling: boolean }) {
-  const face = value ?? 1;
-  const lit = new Set(PIPS[face]);
-  return (
-    <div className={`die ${rolling ? "rolling" : ""}`} aria-hidden="true">
-      {Array.from({ length: 9 }, (_, index) => (
-        <span key={index} style={{ opacity: lit.has(index) ? 1 : 0 }} />
-      ))}
-    </div>
-  );
-}
-
 function Meter({
   label,
   value,
@@ -124,11 +107,12 @@ function Meter({
           <span className="text-muted-foreground"> / {max}</span>
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-black/30">
+      <div className="meter-track">
         <div
-          className="h-full rounded-full transition-all"
+          className="meter-fill transition-all"
           style={{ width: `${(value / max) * 100}%`, background: tone }}
         />
+        <div className="meter-ticks" />
       </div>
     </div>
   );
@@ -143,52 +127,149 @@ const WHEEL_LABEL: Record<RealmId, string> = {
   god: "Боги",
 };
 
-function Wheel({ realm }: { realm: RealmId }) {
-  const active = REALM_ORDER.indexOf(realm);
+const WHEEL_DRAW: RealmId[] = ["god", "asura", "animal", "hell", "ghost", "human"];
+
+const LABEL_INK: Record<RealmId, string> = {
+  hell: "#f6f0e4",
+  ghost: "#f6f0e4",
+  animal: "#1c1712",
+  asura: "#f6f0e4",
+  human: "#1c1712",
+  god: "#1c1712",
+};
+
+function polar(cx: number, cy: number, radius: number, degrees: number) {
+  const angle = (degrees * Math.PI) / 180;
+  return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius] as const;
+}
+
+function ringSector(
+  cx: number,
+  cy: number,
+  inner: number,
+  outer: number,
+  start: number,
+  end: number,
+) {
+  const [x0, y0] = polar(cx, cy, outer, start);
+  const [x1, y1] = polar(cx, cy, outer, end);
+  const [x2, y2] = polar(cx, cy, inner, end);
+  const [x3, y3] = polar(cx, cy, inner, start);
+  return `M ${x0} ${y0} A ${outer} ${outer} 0 0 1 ${x1} ${y1} L ${x2} ${y2} A ${inner} ${inner} 0 0 0 ${x3} ${y3} Z`;
+}
+
+function Wheel({ realm, nidana }: { realm: RealmId; nidana: NidanaId }) {
+  const cx = 180;
+  const cy = 198;
   return (
-    <svg viewBox="0 0 240 240" className="mx-auto h-52 w-52 sm:h-60 sm:w-60" role="img" aria-label="Колесо уделов">
-      {REALM_ORDER.map((id, index) => {
-        const start = (index / REALM_ORDER.length) * Math.PI * 2 - Math.PI / 2;
-        const end = ((index + 1) / REALM_ORDER.length) * Math.PI * 2 - Math.PI / 2;
-        const large = 0;
-        const x1 = 120 + Math.cos(start) * 104;
-        const y1 = 120 + Math.sin(start) * 104;
-        const x2 = 120 + Math.cos(end) * 104;
-        const y2 = 120 + Math.sin(end) * 104;
-        const mid = (start + end) / 2;
-        const lx = 120 + Math.cos(mid) * 74;
-        const ly = 120 + Math.sin(mid) * 74;
-        const selected = index === active;
+    <svg
+      viewBox="0 0 360 390"
+      className="mx-auto h-auto w-full max-w-[22rem]"
+      role="img"
+      aria-label="Колесо бытия: ступица, кольцо каммы, шесть уделов и двенадцать звеньев. Выход обозначен луной вне круга."
+    >
+      <g aria-hidden="true">
+        <path d="M148 78 C132 42, 150 18, 180 16 C210 18, 228 42, 212 78 C198 64, 162 64, 148 78 Z" fill="#1a1420" />
+        <path d="M156 40 L148 22 L166 34 Z" fill="#1a1420" />
+        <path d="M204 40 L212 22 L194 34 Z" fill="#1a1420" />
+        <circle cx="168" cy="48" r="3.2" fill="#c6a15a" />
+        <circle cx="192" cy="48" r="3.2" fill="#c6a15a" />
+        <path d="M78 168 C52 176, 46 206, 62 228 C74 214, 78 196, 86 184 Z" fill="#1a1420" />
+        <path d="M282 168 C308 176, 314 206, 298 228 C286 214, 282 196, 274 184 Z" fill="#1a1420" />
+      </g>
+
+      <circle cx={cx} cy={cy} r="132" fill="#12162c" stroke="#c6a15a" strokeWidth="2" />
+
+      {NIDANAS.map((item, index) => {
+        const start = -120 + index * 30;
+        const end = start + 30;
+        const mid = start + 15;
+        const [lx, ly] = polar(cx, cy, 120, mid);
+        const active = item.id === nidana;
         return (
-          <g key={id}>
+          <g key={item.id}>
             <path
-              d={`M120 120 L${x1} ${y1} A104 104 0 ${large} 1 ${x2} ${y2} Z`}
-              fill={REALMS[id].tone}
-              opacity={selected ? 1 : 0.38}
-              stroke="#161310"
-              strokeWidth="2"
+              d={ringSector(cx, cy, 110, 130, start, end)}
+              fill={active ? "#c6a15a" : "#243056"}
+              stroke="#c6a15a"
+              strokeWidth="0.8"
             />
             <text
               x={lx}
               y={ly}
               textAnchor="middle"
               dominantBaseline="middle"
-              fill="#1a140e"
-              fontSize="13"
+              fill={active ? "#1c1712" : "#f6f0e4"}
+              fontSize="8"
+              fontWeight="700"
+            >
+              {index + 1}
+            </text>
+            <title>{`${index + 1}. ${item.name}`}</title>
+          </g>
+        );
+      })}
+
+      {WHEEL_DRAW.map((id, index) => {
+        const start = -120 + index * 60;
+        const end = start + 60;
+        const mid = start + 30;
+        const [lx, ly] = polar(cx, cy, 78, mid);
+        const selected = id === realm;
+        const later = REALMS[id].canon === "later-six";
+        return (
+          <g key={id}>
+            <path
+              d={ringSector(cx, cy, 44, 108, start, end)}
+              fill={REALMS[id].tone}
+              opacity={selected ? 1 : 0.42}
+              stroke={later ? "#f6f0e4" : "#c6a15a"}
+              strokeWidth={later ? 1.6 : 1}
+              strokeDasharray={later ? "4 3" : undefined}
+            />
+            <text
+              x={lx}
+              y={ly}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill={LABEL_INK[id]}
+              stroke={LABEL_INK[id] === "#1c1712" ? "#f6f0e4" : "#171c36"}
+              strokeWidth="3"
+              paintOrder="stroke"
+              fontSize="12"
               fontWeight="700"
             >
               {WHEEL_LABEL[id]}
             </text>
+            <title>{REALMS[id].name}</title>
           </g>
         );
       })}
-      <circle cx="120" cy="120" r="30" fill="#161310" stroke="#e0a24a" strokeWidth="2" />
-      <text x="120" y="116" textAnchor="middle" fill="#f4ead8" fontSize="10">
-        выход
-      </text>
-      <text x="120" y="130" textAnchor="middle" fill="#e0a24a" fontSize="10">
-        человек
-      </text>
+
+      <path d={ringSector(cx, cy, 32, 42, 180, 360)} fill="#f3ead6" stroke="#c6a15a" strokeWidth="1" />
+      <path d={ringSector(cx, cy, 32, 42, 0, 180)} fill="#2a241c" stroke="#c6a15a" strokeWidth="1" />
+
+      <circle cx={cx} cy={cy} r="30" fill="#1a1420" stroke="#c6a15a" strokeWidth="1.5" />
+      <g fill="#e7d7b0" aria-hidden="true">
+        <ellipse cx={cx - 8} cy={cy + 2} rx="7" ry="5" />
+        <circle cx={cx - 14} cy={cy} r="3.2" />
+        <path d={`M${cx - 2} ${cy + 1} C${cx + 4} ${cy - 8}, ${cx + 10} ${cy - 2}, ${cx + 8} ${cy + 6}`} fill="none" stroke="#e7d7b0" strokeWidth="1.4" />
+        <circle cx={cx + 7} cy={cy - 8} r="4" />
+        <path d={`M${cx + 7} ${cy - 12} L${cx + 5} ${cy - 16} L${cx + 9} ${cy - 13} Z`} />
+        <path d={`M${cx + 11} ${cy - 6} C${cx + 16} ${cy - 2}, ${cx + 12} ${cy + 6}, ${cx + 4} ${cy + 8}`} fill="none" stroke="#e7d7b0" strokeWidth="1.4" />
+        <path
+          d={`M${cx - 2} ${cy + 10} C${cx - 10} ${cy + 14}, ${cx - 4} ${cy + 18}, ${cx + 4} ${cy + 14} C${cx + 10} ${cy + 11}, ${cx + 2} ${cy + 8}, ${cx - 2} ${cy + 10}`}
+          fill="none"
+          stroke="#e7d7b0"
+          strokeWidth="1.6"
+        />
+      </g>
+
+      <g>
+        <circle cx="318" cy="46" r="11" fill="#f3ead6" stroke="#c6a15a" strokeWidth="1.5" />
+        <circle cx="323" cy="43" r="8" fill="#171c36" />
+        <title>Луна вне круга: знак выхода</title>
+      </g>
     </svg>
   );
 }
@@ -207,15 +288,35 @@ export function SamsaraGame() {
   const realm = realmById(state.realm);
   const field = currentRealmField(state);
   const gaps = useMemo(() => liberationGaps(state), [state]);
+  const nidana = nidanaById(nidanaFor(state));
+  const chainNote = nidanaNote(state);
+  const canRoll = state.phase === "playing" && !rolling;
 
   function roll() {
     if (state.phase !== "playing" || rolling) return;
     setRolling(true);
+    const wait = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420;
     window.setTimeout(() => {
       setState((current) => takeTurn(current));
       setRolling(false);
-    }, 420);
+    }, wait);
   }
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape" && canonOpen) {
+        setCanonOpen(false);
+        return;
+      }
+      if (event.key !== " " || !canRoll) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("button, a, input, textarea, select, [role='button'], .iso-die")) return;
+      event.preventDefault();
+      roll();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   function restart() {
     setState(startGame());
@@ -228,10 +329,13 @@ export function SamsaraGame() {
         <h1 className="mt-3 text-5xl leading-none sm:text-6xl">Колесо сансары</h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
           Бросайте кубик и идите по полям текущей жизни. Добродетель копит заслугу,
-          проступки и страсти копят омрачение. После смерти камма ведёт в один из уделов.
-          Выйти из круга можно только человеком.
+          проступки и страсти копят омрачение. После смерти следующее рождение возникает
+          при наличии условий, и камма — одно из них. Выйти из круга можно только человеком.
         </p>
         {loadError ? <p className="mt-4 text-sm text-destructive">{loadError}</p> : null}
+        <div className="paper-card mt-6 max-w-md p-3">
+          <RealmDiorama realm="human" />
+        </div>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button size="lg" className="h-11 px-5" onClick={restart}>
             Войти в круг
@@ -251,7 +355,7 @@ export function SamsaraGame() {
         <p className="text-sm tracking-[0.18em] text-primary uppercase">Круг оставлен</p>
         <h1 className="mt-3 text-5xl">Порог пройден</h1>
         <p className="mt-5 text-lg leading-8 text-muted-foreground">
-          Вы вышли из сансары в человеческой жизни. Ниббана в каноне стоит отдельно от
+          Жажда угасла, круг не продолжается. Ниббана в каноне стоит отдельно от
           уделов рождения: это не новое небо и не ещё один круг.
         </p>
         <p className="mt-4 text-sm text-muted-foreground">
@@ -265,7 +369,7 @@ export function SamsaraGame() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-5 pb-28 lg:pb-6">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-3 py-5 sm:px-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs tracking-[0.16em] text-primary uppercase">Колесо сансары</p>
@@ -275,6 +379,7 @@ export function SamsaraGame() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          <SoundToggle className="sound-toggle">Звук</SoundToggle>
           <Button variant="outline" onClick={() => setCanonOpen((open) => !open)}>
             Канон
           </Button>
@@ -284,9 +389,47 @@ export function SamsaraGame() {
         </div>
       </header>
 
-      <section className="grid gap-4 lg:grid-cols-[280px_1fr]">
-        <aside className="rounded-2xl border border-border bg-card/80 p-4">
-          <Wheel realm={state.realm} />
+      <div className="border border-[#c6a15a] bg-[#1c2344] p-3">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <IsoDie
+              value={state.lastRoll}
+              rolling={rolling}
+              disabled={!canRoll}
+              onRoll={roll}
+            />
+            <div>
+              <p className="text-sm text-[#d9d0c0]">Кубик</p>
+              <p className="text-lg text-[#f6f0e4]" aria-live="polite">
+                {state.skipNext
+                  ? "Ход пропущен: ум омрачён"
+                  : state.lastRoll
+                    ? `Выпало ${state.lastRoll}`
+                    : "Ещё не бросали"}
+              </p>
+              <p className="text-xs text-[#d9d0c0]">Пробел тоже бросает кубик.</p>
+            </div>
+          </div>
+          <Button
+            size="lg"
+            className="h-12 w-full px-5 sm:w-auto"
+            disabled={!canRoll}
+            onClick={roll}
+          >
+            {state.skipNext ? "Пропустить ход" : rolling ? "Кубик катится…" : "Бросить кубик"}
+          </Button>
+        </div>
+      </div>
+
+      <section className="grid gap-4 lg:grid-cols-[minmax(280px,340px)_1fr]">
+        <aside className="paper-card p-3 sm:p-4">
+          <Wheel realm={state.realm} nidana={nidana.id} />
+          <div className="mt-3">
+            <RealmDiorama realm={state.realm} />
+          </div>
+          <p className="mt-1 text-center text-xs text-muted-foreground">
+            Луна вне круга — знак выхода.
+          </p>
           <p className="mt-1 text-center text-xs text-muted-foreground">
             Духи — голодные духи. Звери — животный удел.
           </p>
@@ -300,10 +443,10 @@ export function SamsaraGame() {
         </aside>
 
         <div className="space-y-4">
-          <div className="grid gap-3 rounded-2xl border border-border bg-card/80 p-4 sm:grid-cols-3">
-            <Meter label="Заслуга" value={state.merit} max={24} tone="#e0a24a" />
-            <Meter label="Омрачение" value={state.defilement} max={24} tone="#c45c4a" />
-            <Meter label="Мудрость" value={state.insight} max={12} tone="#d7e2c8" />
+          <div className="paper-card grid gap-4 p-4 md:grid-cols-3">
+            <Meter label="Заслуга" value={state.merit} max={24} tone="#c6a15a" />
+            <Meter label="Омрачение" value={state.defilement} max={24} tone="#9e2b24" />
+            <Meter label="Мудрость" value={state.insight} max={12} tone="#1f6f68" />
           </div>
 
           <div className="flex flex-wrap gap-2 text-sm">
@@ -314,12 +457,12 @@ export function SamsaraGame() {
               {state.rightView ? "Правильный взгляд" : "Ложный взгляд"}
             </Badge>
             <Badge variant={state.precepts ? "secondary" : "outline"}>
-              {state.precepts ? "Заповеди приняты" : "Заповеди не приняты"}
+              {state.precepts ? "Пять правил приняты" : "Пять правил не приняты"}
             </Badge>
             <Badge variant="outline">Жизнь {state.lives}</Badge>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card/80 p-4">
+          <div className="paper-card p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">
@@ -332,6 +475,10 @@ export function SamsaraGame() {
             </div>
             <p className="mt-3 leading-7 text-muted-foreground">{field.text}</p>
             <p className="mt-2 text-xs text-muted-foreground">{field.source}</p>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              Звено цепи: {nidana.name} ({nidana.pali}). Эмблема: {nidana.emblem}.
+              {chainNote ? ` ${chainNote}` : ""}
+            </p>
             {state.gateNote && state.phase === "playing" ? (
               <p className="mt-3 text-sm text-primary">Порог: {state.gateNote}</p>
             ) : null}
@@ -340,20 +487,18 @@ export function SamsaraGame() {
             ) : null}
           </div>
 
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+          <ol className="space-y-2">
             {realm.fields.map((item, index) => {
               const here = index === state.position;
               return (
-                <li
-                  key={item.id}
-                  className={`rounded-xl border px-3 py-2 ${
-                    here ? "border-primary bg-primary/15" : "border-border bg-black/15"
-                  }`}
-                >
-                  <p className="text-[11px] text-muted-foreground">
-                    {index + 1} · {KIND_LABEL[item.kind]}
-                  </p>
-                  <p className="text-sm leading-5">{item.name}</p>
+                <li key={item.id} className={`pothi ${here ? "pothi-current" : ""}`}>
+                  <span className="pothi-hole" aria-hidden="true" />
+                  <div>
+                    <p className="text-[11px] text-[#4a4036]">
+                      {index + 1} · {KIND_LABEL[item.kind]}
+                    </p>
+                    <p className="text-sm leading-5">{item.name}</p>
+                  </div>
                 </li>
               );
             })}
@@ -362,7 +507,7 @@ export function SamsaraGame() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[1fr_280px]">
-        <div className="rounded-2xl border border-border bg-card/80 p-4">
+        <div className="paper-card p-4">
           <h2 className="text-xl">Летопись</h2>
           {state.log.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">Пока нет записей.</p>
@@ -377,11 +522,11 @@ export function SamsaraGame() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-border bg-card/80 p-4">
+        <div className="paper-card p-4">
           <h2 className="text-xl">Условия выхода</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Только человек, у порога, если услышана Дхамма, взгляд правильный, приняты
-            заповеди, мудрость не ниже {LIBERATION.insight}, и заслуга не меньше омрачения.
+            Только человеческое рождение, у порога, если услышана Дхамма, взгляд правильный, приняты
+            пять правил, мудрость не ниже {LIBERATION.insight}, и заслуга не меньше омрачения.
           </p>
           {state.realm === "human" ? (
             gaps.length === 0 ? (
@@ -395,37 +540,11 @@ export function SamsaraGame() {
             )
           ) : (
             <p className="mt-3 text-sm text-primary">
-              Сейчас вы не человек. Сначала нужно снова родиться в человеческом уделе.
+              Текущее рождение не человеческое. Сначала должно возникнуть человеческое рождение.
             </p>
           )}
         </div>
       </section>
-
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-[#161310]/95 p-3 backdrop-blur lg:static lg:rounded-2xl lg:border lg:bg-card/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Die value={state.lastRoll} rolling={rolling} />
-            <div>
-              <p className="text-sm text-muted-foreground">Кубик</p>
-              <p className="text-lg">
-                {state.skipNext
-                  ? "Ход пропущен: ум омрачён"
-                  : state.lastRoll
-                    ? `Выпало ${state.lastRoll}`
-                    : "Ещё не бросали"}
-              </p>
-            </div>
-          </div>
-          <Button
-            size="lg"
-            className="h-12 px-5"
-            disabled={state.phase !== "playing" || rolling}
-            onClick={roll}
-          >
-            {state.skipNext ? "Пропустить ход" : rolling ? "Кубик катится…" : "Бросить кубик"}
-          </Button>
-        </div>
-      </div>
 
       {state.phase === "choice" ? (
         <ChoiceDialog
@@ -472,6 +591,7 @@ function ChoiceDialog({
   return (
     <Modal title={field.name}>
       <p className="leading-7 text-muted-foreground">{field.text}</p>
+      <p className="mt-2 text-sm text-primary">Здесь цепь можно не продолжить.</p>
       <div className="mt-5 grid gap-2">
         {field.choices.map((choice, index) => (
           <Button
@@ -492,18 +612,26 @@ function ChoiceDialog({
 }
 
 function Modal({ title, children }: { title: string; children: React.ReactNode }) {
+  useEffect(() => {
+    const dialog = document.getElementById("dialog-title");
+    dialog?.parentElement?.querySelector("button")?.focus();
+  }, [title]);
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-4 sm:items-center">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 shadow-2xl"
+        className="w-full max-w-lg shadow-2xl"
       >
-        <h2 id="dialog-title" className="text-2xl">
-          {title}
-        </h2>
-        <div className="mt-3">{children}</div>
+        <div className="scroll-edge" />
+        <div className="scroll-panel p-5">
+          <h2 id="dialog-title" className="text-2xl">
+            {title}
+          </h2>
+          <div className="mt-3">{children}</div>
+        </div>
+        <div className="scroll-edge" />
       </div>
     </div>
   );
@@ -512,7 +640,9 @@ function Modal({ title, children }: { title: string; children: React.ReactNode }
 function Canon({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-4">
-      <div className="mx-auto my-6 w-full max-w-2xl rounded-2xl border border-border bg-card p-5">
+      <div className="mx-auto my-6 w-full max-w-2xl">
+        <div className="scroll-edge" />
+        <div className="scroll-panel p-5">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-3xl">Что взято из канона</h2>
           <Button variant="outline" onClick={onClose}>
@@ -532,7 +662,7 @@ function Canon({ onClose }: { onClose: () => void }) {
           <p>
             Поля проступков следуют десяти неблагим путям: убийство, взятие неданного,
             неверность, ложь, разделяющая речь, грубая речь, пустая болтовня, алчность,
-            злонамеренность и ложный взгляд. МН 41. Рядом стоят пять заповедей, включая
+            злонамеренность и ложный взгляд. МН 41. Рядом стоят пять правил (pañca-sīla), включая
             отказ от опьянения.
           </p>
           <p>
@@ -541,7 +671,7 @@ function Canon({ onClose }: { onClose: () => void }) {
             АН 3.69, АН 1.2.
           </p>
           <p>
-            Добродетели: щедрость, правдивая речь, заповеди, правильный взгляд и четыре
+            Добродетели: щедрость, правдивая речь, пять правил, правильный взгляд и четыре
             обители — любящая доброта, сострадание, сорадование и равностность. Мирские поля — восемь
             мирских условий: обретение и утрата, слава и бесславие, хвала и хула, удовольствие
             и боль. АН 8.6.
@@ -553,7 +683,31 @@ function Canon({ onClose }: { onClose: () => void }) {
             СН 56.48. Образы уделов — яма с углями, яма с нечистотами, дерево с редкой тенью,
             дерево с глубокой тенью и дворец — из МН 12.
           </p>
+          <p>
+            Кто перерождается: по изложению В. Г. Лысенко темы анатты, неизменной самости нет.
+            Есть поток обусловленных состояний. Рождение — возникновение этого потока при
+            наличии условий, а не переход одной и той же самости из тела в тело.
+          </p>
+          <p>
+            Условия, а не приговор: по изложению Лысенко темы пратитья-самутпады, в этой
+            причинности нет отдельных причин и следствий, есть условия. Формула такая: при
+            наличии А возникает Б. Выбор удела в игре взвешенно-случайный: это ближе к
+            стечению условий, чем к приговору.
+          </p>
+          <p>
+            Двенадцать звеньев идут от неведения к старости и смерти, а в обратном порядке
+            с прекращением неведения прекращаются следующие звенья. Толкование через три
+            жизни — одно из толкований, не единственное. Сопоставление звеньев с полями
+            игры условное и не является каноническим.
+          </p>
+          <p>
+            Слои традиции: уделы и неблагие пути взяты из сутт. Изображение колеса, Яма,
+            три животных в ступице и шестой удел асуров относятся к поздней иконографии,
+            известной прежде всего по тибетским образцам.
+          </p>
         </div>
+        </div>
+        <div className="scroll-edge" />
       </div>
     </div>
   );

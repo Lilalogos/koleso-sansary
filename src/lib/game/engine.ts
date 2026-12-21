@@ -57,7 +57,7 @@ export function startGame(): GameState {
       ...state,
       phase: "playing",
     },
-    "Человеческое рождение получено. Бросьте кубик и идите по полям этой жизни.",
+    "Возникло человеческое рождение. Бросьте кубик и идите по полям этой жизни.",
   );
 }
 
@@ -111,7 +111,7 @@ function describeDelta(before: GameState, after: GameState): string {
   if (before.heardDhamma && !after.heardDhamma) parts.push("Дхамма забыта");
   if (before.rightView && !after.rightView) parts.push("взгляд стал ложным");
   if (!before.rightView && after.rightView) parts.push("взгляд выправлен");
-  if (!before.precepts && after.precepts) parts.push("заповеди приняты");
+  if (!before.precepts && after.precepts) parts.push("пять правил приняты");
   return parts.join(", ");
 }
 
@@ -128,7 +128,7 @@ export function liberationGaps(state: GameState): string[] {
   if (state.merit < state.defilement) {
     gaps.push("омрачение перевешивает заслугу");
   }
-  if (!state.precepts) gaps.push("пять заповедей в этой жизни не приняты");
+  if (!state.precepts) gaps.push("пять правил в этой жизни не приняты");
   return gaps;
 }
 
@@ -144,7 +144,7 @@ function passHumanStations(state: GameState, from: number, to: number): GameStat
     }
     if (field.id === "human-precepts" && !next.precepts) {
       next = applyEffect(next, { precepts: true, merit: 1 });
-      next = log(next, "По пути вы приняли пять заповедей.");
+      next = log(next, "По пути приняты пять правил.");
     }
     if (field.id === "human-wrong") {
       next = applyEffect(next, { wrongView: true });
@@ -283,21 +283,21 @@ function pickRealm(weights: Record<RealmId, number>, rng: Rng): RealmId {
 function reasonFor(state: GameState, realm: RealmId): string {
   const name = REALMS[realm].name;
   if (realm === "hell") {
-    return `Следующее рождение — ${name}. Тяжёлая злоба, убийство или перевес омрачения ведут в нираю.`;
+    return `При таких условиях — тяжёлая злоба, убийство, перевес омрачения — возникает рождение в нирае. Удел: ${name}.`;
   }
   if (realm === "ghost") {
-    return `Следующее рождение — ${name}. Жадность и взятие неданного созрели как голод.`;
+    return `При таких условиях — жадность и взятие неданного — возникает рождение среди голодных духов. Удел: ${name}.`;
   }
   if (realm === "animal") {
-    return `Следующее рождение — ${name}. Неведение и жизнь без ясного выбора ведут в животное лоно.`;
+    return `При таких условиях — неведение и жизнь без ясного выбора — возникает рождение в животном лоне. Удел: ${name}.`;
   }
   if (realm === "asura") {
-    return `Следующее рождение — ${name}. Зависть и распря ведут в этот поздний удел колеса.`;
+    return `При таких условиях — зависть и распря — возникает рождение в позднем уделе колеса. Удел: ${name}.`;
   }
   if (realm === "god") {
-    return `Следующее рождение — ${name}. Большая заслуга без выхода из круга созревает как небесное счастье, которое тоже кончится.`;
+    return `При таких условиях — большая заслуга без прекращения круга — возникает небесное рождение, которое тоже конечно. Удел: ${name}.`;
   }
-  return `Следующее рождение — ${name}. Смешанная камма и сохранённая человечность снова дают редкий удел.`;
+  return `При таких условиях — смешанная камма и человеческие условия — возникает редкое человеческое рождение. Удел: ${name}.`;
 }
 
 function beginDeath(state: GameState, rng: Rng): GameState {
@@ -353,12 +353,12 @@ export function acceptRebirth(state: GameState): GameState {
     gateNote: "",
     seedNote:
       carried > 0
-        ? `Мудрость прежних жизней сохранилась: ${carried}.`
+        ? `След мудрости передан дальше по потоку: ${carried}.`
         : "",
   };
   return log(
     next,
-    `Новое рождение: ${REALMS[realm].name}. ${REALMS[realm].summary}`,
+    `Возникло рождение: ${REALMS[realm].name}. ${REALMS[realm].summary}`,
   );
 }
 
@@ -435,12 +435,16 @@ export function leaveSamsara(state: GameState): GameState {
       phase: "liberated",
       gateNote: "",
     },
-    "Круг оставлен. Ниббана не есть ещё один удел рождения.",
+    "Жажда угасла, круг не продолжается. Ниббана не есть ещё один удел рождения.",
   );
 }
 
 export function currentRealmField(state: GameState): Field {
   return currentField(state);
+}
+
+function finite(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
 }
 
 export function isPlayableSave(value: unknown): value is GameState {
@@ -449,9 +453,9 @@ export function isPlayableSave(value: unknown): value is GameState {
   return (
     typeof state.realm === "string" &&
     state.realm in REALMS &&
-    typeof state.position === "number" &&
-    typeof state.merit === "number" &&
-    typeof state.lives === "number" &&
+    finite(state.position) &&
+    finite(state.merit) &&
+    finite(state.lives) &&
     Array.isArray(state.log)
   );
 }

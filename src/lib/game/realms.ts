@@ -13,9 +13,9 @@ export const REALMS: Record<RealmId, Realm> = {
   hell: {
     id: "hell",
     name: "Ад",
-    pali: "нирая",
+    pali: "niraya",
     canon: "five",
-    tone: "#8c3a32",
+    tone: "#8f2d32",
     summary:
       "Несчастливый удел. Существа испытывают крайне болезненные, мучительные чувства. Практика здесь почти невозможна: страдание не оставляет промежутка.",
     simile:
@@ -27,7 +27,7 @@ export const REALMS: Record<RealmId, Realm> = {
         name: "Падение в нираю",
         pali: "niraya",
         kind: "birth",
-        text: "Тяжёлая камма созрела. Здесь нет врат освобождения: сначала должно исчерпаться мучительное следствие.",
+        text: "При тяжёлых условиях возникает рождение в нирае. Здесь нет врат освобождения: сначала должны исчерпаться мучительные условия.",
         source: "МН 12",
       },
       {
@@ -63,7 +63,7 @@ export const REALMS: Record<RealmId, Realm> = {
         kind: "worldly",
         text: "Старость, болезнь и смерть — вестники, которых не заметили при жизни. Теперь они стоят рядом.",
         source: "МН 130",
-        effect: { insight: 0, note: "Память о вестниках чуть ослабляет слепоту, но ад не учит пути." },
+        effect: { insight: 0, note: "Память о вестниках есть, но мудрость не меняется: ад не учит пути." },
       },
       {
         id: "hell-remorse",
@@ -78,9 +78,9 @@ export const REALMS: Record<RealmId, Realm> = {
         id: "hell-exhaust",
         name: "Исчерпание тяжёлой каммы",
         kind: "virtue",
-        text: "Даже тяжёлое следствие конечно. Когда сила поступка иссякает, существо может подняться.",
+        text: "Даже тяжёлые условия конечны. Когда сила поступка иссякает, поток может сменить удел.",
         source: "учение о созревании каммы",
-        effect: { defilement: -3, note: "Омрачение ослабевает: следствие выгорает." },
+        effect: { defilement: -3, note: "Омрачение ослабевает: условия выгорают." },
       },
       {
         id: "hell-seed",
@@ -94,7 +94,7 @@ export const REALMS: Record<RealmId, Realm> = {
         id: "hell-death",
         name: "Конец адской жизни",
         kind: "death",
-        text: "Жизнь в нирае кончается. Следующее рождение снова решает камма.",
+        text: "Жизнь в нирае кончается. Следующее рождение возникает в зависимости от условий, и камма — одно из них.",
         source: "АН 9.68",
       },
     ],
@@ -102,9 +102,9 @@ export const REALMS: Record<RealmId, Realm> = {
   ghost: {
     id: "ghost",
     name: "Голодные духи",
-    pali: "петти-висая",
+    pali: "pettivisaya",
     canon: "five",
-    tone: "#6d7a58",
+    tone: "#1f6f68",
     summary:
       "Несчастливый удел. Голод и жажда не насыщаются. Жадность, не отпущенная при жизни, становится самим способом существования.",
     simile:
@@ -124,7 +124,7 @@ export const REALMS: Record<RealmId, Realm> = {
         name: "Неутолимый голод",
         kind: "passion",
         text: "Желание не кончается с получением желаемого. Это плод алчности.",
-        source: "три корня: лобха",
+        source: "три корня: lobha",
         effect: { defilement: 2, mark: "ghost" },
       },
       {
@@ -174,7 +174,7 @@ export const REALMS: Record<RealmId, Realm> = {
         id: "ghost-death",
         name: "Конец голодной жизни",
         kind: "death",
-        text: "Удел пета тоже непостоянен. Камма ведёт дальше.",
+        text: "Удел пета тоже непостоянен. Следующее рождение возникает в зависимости от условий, и камма — одно из них.",
         source: "АН 9.68",
       },
     ],
@@ -182,9 +182,9 @@ export const REALMS: Record<RealmId, Realm> = {
   animal: {
     id: "animal",
     name: "Животные",
-    pali: "тираччхана-йони",
+    pali: "tiracchānayoni",
     canon: "five",
-    tone: "#a56b32",
+    tone: "#c4842e",
     summary:
       "Несчастливый удел. Существа живут инстинктом, страхом и взаимным пожиранием. Ясного нравственного выбора почти нет.",
     simile:
@@ -212,7 +212,7 @@ export const REALMS: Record<RealmId, Realm> = {
         name: "Страх",
         kind: "passion",
         text: "Ум мечется между бегством и нападением. Собранности нет.",
-        source: "три корня: доса и моха",
+        source: "три корня: dosa и moha",
         effect: { defilement: 1 },
       },
       {
@@ -238,7 +238,7 @@ export const REALMS: Record<RealmId, Realm> = {
         name: "Проблеск непричинения",
         kind: "virtue",
         text: "Редкий миг, когда существо не убивает, хотя могло бы. Это слабый, но благой след.",
-        source: "первая заповедь",
+        source: "первое из пяти правил",
         effect: { merit: 1, defilement: -1 },
       },
       {
@@ -252,7 +252,7 @@ export const REALMS: Record<RealmId, Realm> = {
         id: "animal-death",
         name: "Конец животной жизни",
         kind: "death",
-        text: "И эта жизнь кончается. Редкость человеческого рождения отсюда особенно видна.",
+        text: "И эта жизнь кончается. Следующее рождение возникает в зависимости от условий, и камма — одно из них.",
         source: "СН 56.48",
       },
     ],
@@ -260,9 +260,9 @@ export const REALMS: Record<RealmId, Realm> = {
   asura: {
     id: "asura",
     name: "Асуры",
-    pali: "асура",
+    pali: "asura",
     canon: "later-six",
-    tone: "#a56d5c",
+    tone: "#34508f",
     summary:
       "В поздней шестеричной схеме асуры — отдельный удел зависти и борьбы. В палийском каноне отдельного удела асуров нет: их относят к богам или к духам.",
     simile:
@@ -309,7 +309,7 @@ export const REALMS: Record<RealmId, Realm> = {
         kind: "passion",
         text: "Ум разбросан, как пепел от брошенного камня. Одна из пяти помех.",
         source: "АН 1.2",
-        effect: { defilement: 1, skipNext: false, note: "Ход не пропадает, но ясность не растёт." },
+        effect: { defilement: 1, note: "Ход не пропадает, но ясность не растёт." },
       },
       {
         id: "asura-pride",
@@ -317,7 +317,7 @@ export const REALMS: Record<RealmId, Realm> = {
         pali: "māna",
         kind: "passion",
         text: "Сравнение себя с другими держит ум в круге.",
-        source: "омрачения, мана",
+        source: "омрачения, māna",
         effect: { defilement: 1, mark: "asura" },
       },
       {
@@ -332,7 +332,7 @@ export const REALMS: Record<RealmId, Realm> = {
         id: "asura-death",
         name: "Конец жизни асура",
         kind: "death",
-        text: "Победа и поражение кончаются вместе с жизнью.",
+        text: "Победа и поражение кончаются вместе с жизнью. Следующее рождение возникает в зависимости от условий, и камма — одно из них.",
         source: "непостоянство уделов",
       },
     ],
@@ -340,9 +340,9 @@ export const REALMS: Record<RealmId, Realm> = {
   human: {
     id: "human",
     name: "Люди",
-    pali: "манусса",
+    pali: "manussa",
     canon: "five",
-    tone: "#c4a574",
+    tone: "#e7d7b0",
     summary:
       "Счастливый удел, смешанный из приятного и болезненного. Только здесь в этой игре можно выйти из круга: есть выбор, встреча с Дхаммой и достаточно свободы, чтобы практиковать.",
     simile:
@@ -371,8 +371,8 @@ export const REALMS: Record<RealmId, Realm> = {
         name: "Убийство",
         pali: "pāṇātipāta",
         kind: "vice",
-        text: "Отнятие жизни. Первый неблагой путь тела и нарушение первой заповеди.",
-        source: "МН 41; пять заповедей",
+        text: "Отнятие жизни. Первый неблагой путь тела и нарушение первого из пяти правил.",
+        source: "МН 41; pañca-sīla",
         effect: { defilement: 3, merit: -2, mark: "hell" },
       },
       {
@@ -443,8 +443,8 @@ export const REALMS: Record<RealmId, Realm> = {
         name: "Опьянение",
         pali: "surāmeraya",
         kind: "vice",
-        text: "Хмельное, от которого ум становится беспечным. Пятая заповедь.",
-        source: "пять заповедей",
+        text: "Хмельное, от которого ум становится беспечным. Пятое из пяти правил.",
+        source: "pañca-sīla",
         effect: { defilement: 2, insight: -1, skipNext: true },
       },
       {
@@ -496,11 +496,11 @@ export const REALMS: Record<RealmId, Realm> = {
       },
       {
         id: "human-precepts",
-        name: "Пять заповедей",
+        name: "Пять правил",
         pali: "pañca-sīla",
         kind: "virtue",
         text: "Не убивать, не брать неданного, не нарушать чужих уз, не лгать, не опьяняться.",
-        source: "пять заповедей",
+        source: "pañca-sīla",
         effect: { precepts: true, merit: 2, defilement: -1 },
       },
       {
@@ -517,7 +517,7 @@ export const REALMS: Record<RealmId, Realm> = {
         name: "Правильный взгляд",
         pali: "sammā-diṭṭhi",
         kind: "practice",
-        text: "Есть плод даяния, есть следствие поступков, есть этот мир и иной, есть познавшие их.",
+        text: "Есть плод даяния, есть обусловленный результат поступков, есть этот мир и иной, есть познавшие их.",
         source: "МН 41; МН 9",
         effect: { rightView: true, insight: 1, merit: 1 },
       },
@@ -578,7 +578,7 @@ export const REALMS: Record<RealmId, Realm> = {
         id: "human-death",
         name: "Старость и смерть",
         kind: "death",
-        text: "Человеческая жизнь тоже кончается. Если порог не пройден, круг продолжается.",
+        text: "Человеческая жизнь тоже кончается. Если порог не пройден, следующее рождение возникает в зависимости от условий, и камма — одно из них.",
         source: "Дхаммапада 182",
       },
     ],
@@ -586,9 +586,9 @@ export const REALMS: Record<RealmId, Realm> = {
   god: {
     id: "god",
     name: "Боги",
-    pali: "дева",
+    pali: "deva",
     canon: "five",
-    tone: "#c6b56a",
+    tone: "#e2c15a",
     summary:
       "Счастливый удел. Долгая жизнь и крайне приятные чувства. Заслуга здесь тратится, а не создаётся, и выход из круга в этой игре закрыт.",
     simile:
@@ -624,7 +624,7 @@ export const REALMS: Record<RealmId, Realm> = {
         name: "Гордыня небожителя",
         kind: "passion",
         text: "Долгая жизнь кажется своей природой, а не плодом прежних дел.",
-        source: "мана",
+        source: "māna",
         effect: { defilement: 1, mark: "god" },
       },
       {
@@ -656,7 +656,7 @@ export const REALMS: Record<RealmId, Realm> = {
         id: "god-death",
         name: "Смерть небожителя",
         kind: "death",
-        text: "Небесная жизнь кончается. Следующий удел снова решает камма.",
+        text: "Небесная жизнь кончается. Следующее рождение возникает в зависимости от условий, и камма — одно из них.",
         source: "АН 9.68",
       },
     ],

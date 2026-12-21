@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Philosopher } from "next/font/google";
+import "react-isokit/styles.css";
 import "./globals.css";
 
 const manrope = Manrope({
