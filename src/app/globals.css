@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-manrope);
+  --font-heading: var(--font-philosopher);
+  --font-mono: var(--font-manrope);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --background: #161310;
+  --foreground: #f4ead8;
+  --card: #211c17;
+  --card-foreground: #f4ead8;
+  --popover: #211c17;
+  --popover-foreground: #f4ead8;
+  --primary: #e0a24a;
+  --primary-foreground: #1c140c;
+  --secondary: #2c261f;
+  --secondary-foreground: #f4ead8;
+  --muted: #2a241e;
+  --muted-foreground: #cbbba4;
+  --accent: #3a3026;
+  --accent-foreground: #f4ead8;
+  --destructive: #c45c4a;
+  --border: #3d342b;
+  --input: #3d342b;
+  --ring: #e0a24a;
+  --radius: 0.8rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(224, 162, 74, 0.12), transparent 28%),
+      radial-gradient(circle at 88% 0%, rgba(140, 58, 50, 0.16), transparent 26%),
+      linear-gradient(180deg, #1b1713 0%, #12100e 100%);
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: var(--font-philosopher), serif;
+  }
+}
+
+.die {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, #f7efe2, #e4d3b4);
+  color: #2a2118;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 10px 24px rgba(0, 0, 0, 0.35);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 0.55rem;
+}
+
+.die span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #2a2118;
+  place-self: center;
+}
+
+.die.rolling {
+  animation: die-roll 0.55s ease;
+}
+
+@keyframes die-roll {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  40% {
+    transform: rotate(18deg) translateY(-8px);
+  }
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .die.rolling {
+    animation: none;
+  }
+}
