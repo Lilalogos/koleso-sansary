@@ -6,6 +6,7 @@ import { Canon } from "@/components/game/canon";
 import { FieldList, KIND_LABEL, PathLedger } from "@/components/game/field-list";
 import { IsoDie } from "@/components/game/iso-die";
 import { Meter } from "@/components/game/meters";
+import { Portal } from "@/components/game/portal";
 import { Seal } from "@/components/game/seal";
 import { ChoiceDialog, Modal } from "@/components/game/modal";
 import {
@@ -97,7 +98,11 @@ export function SamsaraGame() {
             Что взято из канона
           </Button>
         </div>
-        {canonOpen ? <Canon onClose={() => setCanonOpen(false)} /> : null}
+        {canonOpen ? (
+          <Portal>
+            <Canon onClose={() => setCanonOpen(false)} />
+          </Portal>
+        ) : null}
       </main>
     );
   }
@@ -220,9 +225,7 @@ export function SamsaraGame() {
                 <h2 className="mt-1 text-2xl">{field.name}</h2>
                 {field.pali ? <p className="text-sm text-primary">{field.pali}</p> : null}
               </div>
-              <Seal met={field.kind === "virtue" || field.kind === "practice" || field.kind === "gate"}>
-                {KIND_LABEL[field.kind]}
-              </Seal>
+              <span className="kind-note">{KIND_LABEL[field.kind]}</span>
             </div>
             <p className="mt-3 leading-7 text-muted-foreground">{field.text}</p>
             <p className="mt-2 text-xs text-muted-foreground">{field.source}</p>
@@ -245,34 +248,44 @@ export function SamsaraGame() {
       <PathLedger state={state} gaps={gaps} />
 
       {state.phase === "choice" ? (
-        <ChoiceDialog
-          state={state}
-          onChoose={(index) => setState((current) => choose(current, index))}
-        />
+        <Portal>
+          <ChoiceDialog
+            state={state}
+            onChoose={(index) => setState((current) => choose(current, index))}
+          />
+        </Portal>
       ) : null}
 
       {state.phase === "gate" ? (
-        <Modal title="Порог освобождения">
-          <p className="leading-7 text-muted-foreground">{state.gateNote}</p>
-          <Button className="mt-5 h-11 px-5" onClick={() => setState((current) => leaveSamsara(current))}>
-            Выйти из круга
-          </Button>
-        </Modal>
+        <Portal>
+          <Modal title="Порог освобождения">
+            <p className="leading-7 text-muted-foreground">{state.gateNote}</p>
+            <Button className="mt-5 h-11 px-5" onClick={() => setState((current) => leaveSamsara(current))}>
+              Выйти из круга
+            </Button>
+          </Modal>
+        </Portal>
       ) : null}
 
       {state.phase === "rebirth" && state.rebirthTo ? (
-        <Modal title={`Перерождение: ${REALMS[state.rebirthTo].name}`}>
-          <p className="leading-7 text-muted-foreground">{state.rebirthReason}</p>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            {REALMS[state.rebirthTo].simile}
-          </p>
-          <Button className="mt-5 h-11 px-5" onClick={() => setState((current) => acceptRebirth(current))}>
-            Принять рождение
-          </Button>
-        </Modal>
+        <Portal>
+          <Modal title={`Перерождение: ${REALMS[state.rebirthTo].name}`}>
+            <p className="leading-7 text-muted-foreground">{state.rebirthReason}</p>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              {REALMS[state.rebirthTo].simile}
+            </p>
+            <Button className="mt-5 h-11 px-5" onClick={() => setState((current) => acceptRebirth(current))}>
+              Принять рождение
+            </Button>
+          </Modal>
+        </Portal>
       ) : null}
 
-      {canonOpen ? <Canon onClose={() => setCanonOpen(false)} /> : null}
+      {canonOpen ? (
+        <Portal>
+          <Canon onClose={() => setCanonOpen(false)} />
+        </Portal>
+      ) : null}
     </main>
   );
 }

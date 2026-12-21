@@ -1,0 +1,37 @@
+.dice-bar {
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: transparent;
+  color: var(--ink);
+}
+
+.dice-bar .dice-kicker,
+.dice-bar .dice-hint {
+  color: var(--muted-ink);
+}
+
+.dice-bar button:focus-visible,
+.dice-bar .iso-die:focus-visible {
+  outline-color: var(--ink);
+}
+
+.dice-bar .iso-die {
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    color-mix(in srgb, var(--ink) 26%, transparent) 0 48%,
+    transparent 70%
+  );
+}
+
+.seal {
+  border-radius: 2px;
+}
+
+.kind-note {
+  font-size: 0.75rem;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: var(--muted-ink);
+}

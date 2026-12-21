@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Philosopher } from "next/font/google";
 import { ManuscriptSheet } from "@/components/game/manuscript-sheet";
 import "./globals.css";
+import "./overrides.css";
 
 const manrope = Manrope({
   subsets: ["latin", "cyrillic"],
