@@ -1,0 +1,438 @@
+/* Thangka layer, ported from the static mockup. Loaded after skeuo.css.
+   Images are expected in public/img/. Without them the fallback colours show. */
+
+:root {
+  --tk-paper: #f3e8cd;
+  --tk-page: #eadcbb;
+  --tk-ink: #2a1a12;
+  --tk-ink-soft: #5d4733;
+  --tk-lacquer: #5c1612;
+  --tk-lacquer-deep: #3a0d0b;
+  --tk-cinnabar: #b3301f;
+  --tk-indigo: #10152f;
+  --tk-lapis: #1c2c6b;
+  --tk-malachite: #2f7a5a;
+  --tk-orpiment: #e0a82e;
+  --tk-gold: #c9a24a;
+  --tk-gold-light: #ecd391;
+  --tk-gold-leaf: #dcb85f;
+  --tk-gold-deep: #8a6a24;
+  --tk-chalk: #f8f1dd;
+}
+
+/* Page instead of the wooden table */
+body {
+  background-color: var(--tk-page);
+  background-image: var(--grain), radial-gradient(120% 80% at 50% 0%, #f1e5c8 0%, var(--tk-page) 60%, #dfcda4 100%);
+  color: var(--tk-ink);
+  font-size: 17px;
+}
+
+.leaf-frame.leaf-frame,
+.leaf-frame.leaf-frame[data-realm] {
+  background: none;
+  outline: 0;
+  box-shadow: none;
+}
+
+.sheet-ground {
+  background: none;
+  box-shadow: none;
+}
+
+.sheet-shadow {
+  filter: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+}
+
+/* Header: lacquer beam, five-colour strip, dotted frieze */
+.manuscript-sheet main > header {
+  position: relative;
+  align-items: center;
+  padding: 18px 24px 30px;
+  border: 2px solid var(--tk-gold-deep);
+  border-top: 0;
+  background: var(--grain), var(--tk-lacquer);
+  box-shadow: inset 0 0 0 1px rgba(236, 211, 145, 0.35), 0 10px 22px -14px rgba(58, 13, 11, 0.8);
+  color: var(--tk-chalk);
+}
+
+.manuscript-sheet main > header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, #24409a 0 34px, var(--tk-chalk) 34px 68px, var(--tk-cinnabar) 68px 102px, var(--tk-malachite) 102px 136px, var(--tk-orpiment) 136px 170px);
+}
+
+.manuscript-sheet main > header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 15px;
+  border-top: 1px solid var(--tk-gold);
+  background: radial-gradient(circle, var(--tk-chalk) 0 3px, transparent 3.6px) 0 50% / 15px 15px repeat-x, var(--tk-lacquer-deep);
+}
+
+.manuscript-sheet main > header .text-primary {
+  color: var(--tk-gold-light);
+}
+
+.manuscript-sheet main > header .text-muted-foreground {
+  color: var(--tk-gold-light);
+  font-style: italic;
+}
+
+.manuscript-sheet main > header button:focus-visible {
+  outline-color: var(--tk-orpiment);
+}
+
+/* Buttons: paper plaque with a gold inner line */
+[data-slot='button'] {
+  min-height: 44px;
+  border: 1px solid var(--tk-ink);
+  border-radius: 3px;
+  background: var(--tk-paper);
+  color: var(--tk-ink);
+  box-shadow: inset 0 0 0 2px var(--tk-paper), inset 0 0 0 3px var(--tk-gold), 0 3px 0 var(--tk-lacquer-deep);
+  text-shadow: none;
+}
+
+[data-slot='button']:hover:not(:disabled) {
+  background: var(--tk-chalk);
+  color: var(--tk-ink);
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 2px var(--tk-chalk), inset 0 0 0 3px var(--tk-gold), 0 4px 0 var(--tk-lacquer-deep);
+}
+
+[data-slot='button']:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px var(--tk-paper), inset 0 0 0 3px var(--tk-gold), 0 1px 0 var(--tk-lacquer-deep);
+}
+
+[data-slot='button']:disabled {
+  background: var(--tk-paper);
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+.manuscript-sheet main > header [data-slot='button'],
+.manuscript-sheet main > header [data-slot='button']:last-child {
+  height: auto;
+  margin-top: 0;
+  padding: 9px 18px;
+  border: 1px solid var(--tk-ink);
+  border-radius: 3px;
+  background: var(--tk-paper);
+  color: var(--tk-ink);
+  box-shadow: inset 0 0 0 2px var(--tk-paper), inset 0 0 0 3px var(--tk-gold), 0 3px 0 var(--tk-lacquer-deep);
+  text-shadow: none;
+}
+
+.manuscript-sheet main > header [data-slot='button']:hover:not(:disabled) {
+  background: var(--tk-chalk);
+  color: var(--tk-ink);
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 2px var(--tk-chalk), inset 0 0 0 3px var(--tk-gold), 0 4px 0 var(--tk-lacquer-deep);
+}
+
+.manuscript-sheet main > header [data-slot='button']:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px var(--tk-paper), inset 0 0 0 3px var(--tk-gold), 0 1px 0 var(--tk-lacquer-deep);
+}
+
+/* Thangka: gold rods, brocade mount, rainbow border, painted ground */
+.scroll-roller {
+  height: 18px;
+  border: 1.5px solid var(--tk-ink);
+  border-radius: 9px;
+  background: linear-gradient(#d9b266 0%, #b8862f 38%, #7b531a 100%);
+  box-shadow: 0 3px 6px -2px rgba(42, 26, 18, 0.55);
+}
+
+.scroll-roller::before,
+.scroll-roller::after {
+  top: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: auto;
+  border: 1.5px solid var(--tk-ink);
+  border-radius: 5px;
+  background: linear-gradient(#f3dc9c, #c9a24a 45%, #8a6a24);
+  box-shadow: none;
+}
+
+.scroll-roller::before {
+  left: 10px;
+}
+
+.scroll-roller::after {
+  right: 10px;
+}
+
+.thangka {
+  margin: -4px 8px;
+  padding: 26px 24px;
+  border: 0;
+  border-inline: 1.5px solid var(--tk-ink);
+  outline: 0;
+  background: var(--tk-lapis) url('/img/brocade.webp') center / 380px;
+  box-shadow: inset 0 0 40px rgba(5, 7, 15, 0.55);
+}
+
+.thangka > svg {
+  background: #2a56a0 url('/img/thangka_bg.webp') center / cover;
+  box-shadow: 0 0 0 6px var(--tk-cinnabar), 0 0 0 7.5px var(--tk-gold-light), 0 0 0 12.5px var(--tk-orpiment), 0 0 0 14px var(--tk-lacquer-deep), 0 8px 18px 14px rgba(5, 7, 15, 0.5);
+}
+
+.thangka-caption {
+  font-size: 19px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.thangka-note {
+  color: var(--tk-ink-soft);
+  font-size: 14px;
+}
+
+/* Manuscript leaves with cloud corners */
+.paper-card,
+.chronicle {
+  color: var(--tk-ink);
+}
+
+.paper-card::before,
+.chronicle::before,
+.paper-card:has(.meter)::before {
+  border: 2px solid var(--tk-ink);
+  border-radius: 0;
+  background-color: var(--tk-paper);
+  background-image: var(--grain), linear-gradient(180deg, var(--tk-paper) 0%, #efe1c0 100%);
+  box-shadow: inset 0 0 0 4px var(--tk-paper), inset 0 0 0 5.5px var(--tk-cinnabar), 0 12px 24px -16px rgba(58, 30, 10, 0.7);
+  filter: none;
+}
+
+.paper-card::after,
+.chronicle::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url('/img/corner-tl.webp') left top / 46px no-repeat,
+    url('/img/corner-tr.webp') right top / 46px no-repeat,
+    url('/img/corner-bl.webp') left bottom / 46px no-repeat,
+    url('/img/corner-br.webp') right bottom / 46px no-repeat;
+}
+
+.story-leaf {
+  padding: 26px 34px 24px;
+}
+
+.story-leaf h2 {
+  color: var(--tk-lacquer);
+  font-size: 30px;
+}
+
+.story-leaf .text-primary {
+  color: var(--tk-ink-soft);
+}
+
+.story-leaf .story-text {
+  background-image: none;
+  font-size: 21px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.story-leaf .story-text::first-letter {
+  float: none;
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-shadow: none;
+}
+
+/* Dice bar: indigo brocade and gold */
+.dice-bar {
+  padding: 20px 26px;
+  border: 2px solid var(--tk-gold-deep);
+  border-radius: 0;
+  background: linear-gradient(rgba(13, 17, 40, 0.86), rgba(13, 17, 40, 0.92)), var(--tk-indigo) url('/img/brocade.webp') center / 360px;
+  box-shadow: inset 0 0 0 3px var(--tk-indigo), inset 0 0 0 4.5px var(--tk-gold), 0 12px 24px -16px rgba(5, 7, 15, 0.9);
+  color: var(--tk-chalk);
+}
+
+.dice-bar .dice-kicker {
+  color: var(--tk-gold-light);
+}
+
+.dice-bar .dice-hint {
+  color: #d9cfb4;
+}
+
+.dice-bar [data-slot='button'] {
+  background: var(--tk-gold-leaf);
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--tk-gold-leaf), inset 0 0 0 3px var(--tk-lacquer), 0 3px 0 #05070f;
+}
+
+.dice-bar [data-slot='button']:hover:not(:disabled) {
+  background: var(--tk-gold-light);
+  box-shadow: inset 0 0 0 2px var(--tk-gold-light), inset 0 0 0 3px var(--tk-lacquer), 0 4px 0 #05070f;
+}
+
+.dice-bar [data-slot='button']:active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--tk-gold-leaf), inset 0 0 0 3px var(--tk-lacquer), 0 1px 0 #05070f;
+}
+
+.dice-bar [data-slot='button']:disabled {
+  background: #b9a987;
+  box-shadow: none;
+}
+
+.dice-bar button:focus-visible,
+.dice-bar .iso-die:focus-visible {
+  outline-color: var(--tk-orpiment);
+}
+
+/* Counters on a leaf: gold and black beads, butter lamps */
+.paper-card:has(.meter) {
+  color: var(--tk-ink);
+}
+
+.paper-card:has(.meter) .meter-head {
+  border-bottom-color: rgba(138, 106, 36, 0.6);
+}
+
+.paper-card:has(.meter) .meter-count {
+  color: var(--tk-ink-soft);
+}
+
+.beads:has(.bead-light) {
+  background: none;
+}
+
+.bead {
+  border: 1.5px solid var(--tk-ink);
+  background: transparent;
+  box-shadow: none;
+}
+
+.bead-light.bead-filled {
+  background: radial-gradient(circle at 35% 30%, #f6df9a, var(--tk-gold-leaf) 55%, #b98a22);
+  box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.5);
+}
+
+.bead-dark.bead-filled {
+  background: #16110e;
+  box-shadow: none;
+}
+
+.lamp {
+  fill: rgba(248, 241, 221, 0.8);
+  stroke: var(--tk-ink);
+}
+
+.lamp-lit {
+  fill: var(--tk-gold-leaf);
+  filter: none;
+}
+
+.lamp-lit .lamp-flame {
+  fill: #e2571c;
+}
+
+/* State marks */
+.seal,
+.seal:not(.seal-met) {
+  padding: 7px 11px;
+  border: 1.5px dashed rgba(42, 26, 18, 0.75);
+  border-radius: 3px;
+  background: rgba(248, 241, 221, 0.55);
+  box-shadow: none;
+  color: var(--tk-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+.seal-met {
+  border: 2px solid var(--tk-cinnabar);
+  background: rgba(248, 241, 221, 0.9);
+  box-shadow: 0 2px 0 rgba(143, 32, 20, 0.35);
+  color: #8f2014;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+/* Bookmarks */
+.shelf-tab {
+  border: 1px solid var(--tk-gold-deep);
+  background: var(--tk-lacquer);
+  box-shadow: inset 0 0 0 1px rgba(236, 211, 145, 0.35);
+  color: var(--tk-chalk);
+}
+
+.shelf-tab-open {
+  background: var(--tk-cinnabar);
+  box-shadow: inset 0 0 0 1px var(--tk-gold-light);
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 16px;
+  }
+
+  .manuscript-sheet main > header {
+    padding: 16px 16px 28px;
+  }
+
+  .thangka {
+    margin: -4px 6px;
+    padding: 16px 14px;
+  }
+
+  .thangka > svg {
+    box-shadow: 0 0 0 4px var(--tk-cinnabar), 0 0 0 7px var(--tk-orpiment), 0 0 0 8.5px var(--tk-lacquer-deep);
+  }
+
+  .story-leaf {
+    padding: 24px 22px 22px;
+  }
+
+  .story-leaf h2 {
+    font-size: 26px;
+  }
+
+  .story-leaf .story-text {
+    font-size: 19px;
+  }
+
+  .paper-card::after,
+  .chronicle::after {
+    background-size: 36px;
+  }
+
+  .dice-bar {
+    padding: 18px;
+  }
+}
