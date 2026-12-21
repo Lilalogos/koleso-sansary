@@ -1,20 +1,20 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Noto_Serif } from 'next/font/google';
+import { Alegreya, Yeseva_One } from 'next/font/google';
 import { ManuscriptSheet } from '@/components/game/manuscript-sheet';
 import './globals.css';
 import './overrides.css';
 import './skeuo.css';
+import './thangka.css';
 
-const body = Noto_Serif({
+const body = Alegreya({
   subsets: ['latin', 'latin-ext', 'cyrillic'],
   style: ['normal', 'italic'],
   variable: '--font-body',
 });
 
-const display = Cormorant_Garamond({
+const display = Yeseva_One({
   subsets: ['latin', 'latin-ext', 'cyrillic'],
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
+  weight: '400',
   variable: '--font-display',
 });
 
