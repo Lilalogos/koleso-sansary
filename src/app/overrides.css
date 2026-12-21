@@ -35,3 +35,63 @@
   letter-spacing: 0.06em;
   color: var(--muted-ink);
 }
+
+.scene {
+  margin: 0;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+}
+
+.scene-image {
+  height: clamp(11rem, 38vh, 26rem);
+  background-color: var(--indigo);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.scene-caption {
+  padding: 0.55rem 0.85rem;
+  background: var(--indigo);
+  color: var(--paper);
+  font-family: var(--font-philosopher), serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.story-leaf .story-text {
+  max-width: 68ch;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.shelf-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.shelf-tab {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-bottom-width: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shelf-tab-open {
+  background: var(--paper);
+  border-bottom-color: var(--gold-ink);
+  text-decoration: underline;
+}
+
+.shelf-panel {
+  margin-top: 0.6rem;
+}

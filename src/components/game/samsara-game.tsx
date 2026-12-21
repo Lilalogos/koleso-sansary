@@ -7,7 +7,9 @@ import { FieldList, KIND_LABEL, PathLedger } from "@/components/game/field-list"
 import { IsoDie } from "@/components/game/iso-die";
 import { Meter } from "@/components/game/meters";
 import { Portal } from "@/components/game/portal";
+import { Scene } from "@/components/game/scene";
 import { Seal } from "@/components/game/seal";
+import { Shelf, type ShelfTab } from "@/components/game/shelf";
 import { ChoiceDialog, Modal } from "@/components/game/modal";
 import {
   clientError,
@@ -126,8 +128,43 @@ export function SamsaraGame() {
     );
   }
 
+  const shelfTabs: ShelfTab[] = [
+    {
+      id: "wheel",
+      label: "Колесо",
+      content: (
+        <div className="paper-card p-3 sm:p-4">
+          <Wheel realm={state.realm} nidana={nidana.id} moonLit={state.phase === "gate"} />
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Луна вне круга — знак выхода.
+          </p>
+          <p className="mt-1 text-center text-xs text-muted-foreground">
+            Духи — голодные духи. Звери — животный удел.
+          </p>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{realm.summary}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{realm.source}</p>
+          {realm.canon === "later-six" ? (
+            <p className="mt-2 text-xs leading-5 text-primary">
+              Этот удел есть в поздней схеме шести миров. В палийском каноне уделов пять.
+            </p>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      id: "path",
+      label: "Путь",
+      content: <FieldList fields={realm.fields} position={state.position} />,
+    },
+    {
+      id: "log",
+      label: "Летопись",
+      content: <PathLedger state={state} gaps={gaps} />,
+    },
+  ];
+
   return (
-    <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-3 py-5 sm:px-4">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-3 py-5 sm:px-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs tracking-[0.16em] text-primary uppercase">Колесо сансары</p>
@@ -146,8 +183,35 @@ export function SamsaraGame() {
         </div>
       </header>
 
+      <Scene realm={realm} />
+
+      <article className="paper-card story-leaf p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">
+              Поле {state.position + 1} из {realm.fields.length}
+            </p>
+            <h2 className="mt-1 text-2xl">{field.name}</h2>
+            {field.pali ? <p className="text-sm text-primary">{field.pali}</p> : null}
+          </div>
+          <span className="kind-note">{KIND_LABEL[field.kind]}</span>
+        </div>
+        <p className="story-text mt-3">{field.text}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{field.source}</p>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          Звено цепи: {nidana.name} ({nidana.pali}). Эмблема: {nidana.emblem}.
+          {chainNote ? ` ${chainNote}` : ""}
+        </p>
+        {state.gateNote && state.phase === "playing" ? (
+          <p className="mt-3 text-sm text-primary">Порог: {state.gateNote}</p>
+        ) : null}
+        {state.seedNote ? (
+          <p className="mt-2 text-sm text-muted-foreground">{state.seedNote}</p>
+        ) : null}
+      </article>
+
       <div className="dice-bar">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <IsoDie
               value={state.lastRoll}
@@ -178,74 +242,26 @@ export function SamsaraGame() {
         </div>
       </div>
 
-      <section className="grid gap-4 xl:grid-cols-[minmax(560px,860px)_1fr]">
-        <aside className="paper-card p-3 sm:p-4">
-          <Wheel realm={state.realm} nidana={nidana.id} moonLit={state.phase === "gate"} />
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            Луна вне круга — знак выхода.
-          </p>
-          <p className="mt-1 text-center text-xs text-muted-foreground">
-            Духи — голодные духи. Звери — животный удел.
-          </p>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">{realm.summary}</p>
-          <p className="mt-2 text-xs text-muted-foreground">{realm.source}</p>
-          {realm.canon === "later-six" ? (
-            <p className="mt-2 text-xs leading-5 text-primary">
-              Этот удел есть в поздней схеме шести миров. В палийском каноне уделов пять.
-            </p>
-          ) : null}
-        </aside>
+      <div className="paper-card grid gap-4 p-4 md:grid-cols-3">
+        <Meter label="Заслуга" value={state.merit} max={24} kind="merit" />
+        <Meter label="Омрачение" value={state.defilement} max={24} kind="defilement" />
+        <Meter label="Мудрость" value={state.insight} max={12} kind="insight" />
+      </div>
 
-        <div className="space-y-4">
-          <div className="paper-card grid gap-4 p-4 md:grid-cols-3">
-            <Meter label="Заслуга" value={state.merit} max={24} kind="merit" />
-            <Meter label="Омрачение" value={state.defilement} max={24} kind="defilement" />
-            <Meter label="Мудрость" value={state.insight} max={12} kind="insight" />
-          </div>
+      <div className="flex flex-wrap gap-2 text-sm">
+        <Seal met={state.heardDhamma}>
+          {state.heardDhamma ? "Дхамма услышана" : "Дхамма ещё не услышана"}
+        </Seal>
+        <Seal met={state.rightView}>
+          {state.rightView ? "Правильный взгляд" : "Ложный взгляд"}
+        </Seal>
+        <Seal met={state.precepts}>
+          {state.precepts ? "Пять правил приняты" : "Пять правил не приняты"}
+        </Seal>
+        <Seal met>Жизнь {state.lives}</Seal>
+      </div>
 
-          <div className="flex flex-wrap gap-2 text-sm">
-            <Seal met={state.heardDhamma}>
-              {state.heardDhamma ? "Дхамма услышана" : "Дхамма ещё не услышана"}
-            </Seal>
-            <Seal met={state.rightView}>
-              {state.rightView ? "Правильный взгляд" : "Ложный взгляд"}
-            </Seal>
-            <Seal met={state.precepts}>
-              {state.precepts ? "Пять правил приняты" : "Пять правил не приняты"}
-            </Seal>
-            <Seal met>Жизнь {state.lives}</Seal>
-          </div>
-
-          <div className="paper-card p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="text-xs tracking-[0.14em] text-muted-foreground uppercase">
-                  Поле {state.position + 1} из {realm.fields.length}
-                </p>
-                <h2 className="mt-1 text-2xl">{field.name}</h2>
-                {field.pali ? <p className="text-sm text-primary">{field.pali}</p> : null}
-              </div>
-              <span className="kind-note">{KIND_LABEL[field.kind]}</span>
-            </div>
-            <p className="mt-3 leading-7 text-muted-foreground">{field.text}</p>
-            <p className="mt-2 text-xs text-muted-foreground">{field.source}</p>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Звено цепи: {nidana.name} ({nidana.pali}). Эмблема: {nidana.emblem}.
-              {chainNote ? ` ${chainNote}` : ""}
-            </p>
-            {state.gateNote && state.phase === "playing" ? (
-              <p className="mt-3 text-sm text-primary">Порог: {state.gateNote}</p>
-            ) : null}
-            {state.seedNote ? (
-              <p className="mt-2 text-sm text-muted-foreground">{state.seedNote}</p>
-            ) : null}
-          </div>
-
-          <FieldList fields={realm.fields} position={state.position} />
-        </div>
-      </section>
-
-      <PathLedger state={state} gaps={gaps} />
+      <Shelf tabs={shelfTabs} />
 
       {state.phase === "choice" ? (
         <Portal>
